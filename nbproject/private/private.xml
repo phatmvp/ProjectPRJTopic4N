@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project-private xmlns="http://www.netbeans.org/ns/project-private/1">
+    <editor-bookmarks xmlns="http://www.netbeans.org/ns/editor-bookmarks/2" lastBookmarkId="0"/>
+    <open-files xmlns="http://www.netbeans.org/ns/projectui-open-files/2">
+        <group>
+            <file>file:/C:/Users/Admin/Desktop/Kì%209/PRJ301/BaiTapDemoTrenLop/test/ProjectPRJTopic4/src/java/controllers/LoginController.java</file>
+            <file>file:/C:/Users/Admin/Desktop/Kì%209/PRJ301/BaiTapDemoTrenLop/test/ProjectPRJTopic4/web/views/User/ListRecipe.jsp</file>
+            <file>file:/C:/Users/Admin/Desktop/Kì%209/PRJ301/BaiTapDemoTrenLop/test/ProjectPRJTopic4/src/java/controllers/AdminController.java</file>
+            <file>file:/C:/Users/Admin/Desktop/Kì%209/PRJ301/BaiTapDemoTrenLop/test/ProjectPRJTopic4/src/java/controllers/RegisterController.java</file>
+            <file>file:/C:/Users/Admin/Desktop/Kì%209/PRJ301/BaiTapDemoTrenLop/test/ProjectPRJTopic4/web/views/HomePage.jsp</file>
+            <file>file:/C:/Users/Admin/Desktop/Kì%209/PRJ301/BaiTapDemoTrenLop/test/ProjectPRJTopic4/web/views/includes/navbar.jsp</file>
+            <file>file:/C:/Users/Admin/Desktop/Kì%209/PRJ301/BaiTapDemoTrenLop/test/ProjectPRJTopic4/src/java/dal/RecipeDAO.java</file>
+            <file>file:/C:/Users/Admin/Desktop/Kì%209/PRJ301/BaiTapDemoTrenLop/test/ProjectPRJTopic4/src/java/dal/DBContext.java</file>
+            <file>file:/C:/Users/Admin/Desktop/Kì%209/PRJ301/BaiTapDemoTrenLop/test/ProjectPRJTopic4/src/java/utils/Utils.java</file>
+            <file>file:/C:/Users/Admin/Desktop/Kì%209/PRJ301/BaiTapDemoTrenLop/test/ProjectPRJTopic4/src/java/models/UserProfile.java</file>
+            <file>file:/C:/Users/Admin/Desktop/Kì%209/PRJ301/BaiTapDemoTrenLop/test/ProjectPRJTopic4/src/java/controllers/HomeController.java</file>
+            <file>file:/C:/Users/Admin/Desktop/Kì%209/PRJ301/BaiTapDemoTrenLop/test/ProjectPRJTopic4/web/views/includes/footer.jsp</file>
+            <file>file:/C:/Users/Admin/Desktop/Kì%209/PRJ301/BaiTapDemoTrenLop/test/ProjectPRJTopic4/src/java/controllers/AuthController.java</file>
+            <file>file:/C:/Users/Admin/Desktop/Kì%209/PRJ301/BaiTapDemoTrenLop/test/ProjectPRJTopic4/src/java/models/Favorite.java</file>
+            <file>file:/C:/Users/Admin/Desktop/Kì%209/PRJ301/BaiTapDemoTrenLop/test/ProjectPRJTopic4/src/java/controllers/UserMyRecipesController.java</file>
+            <file>file:/C:/Users/Admin/Desktop/Kì%209/PRJ301/BaiTapDemoTrenLop/test/ProjectPRJTopic4/src/java/controllers/UserMyRecipeFormController.java</file>
+            <file>file:/C:/Users/Admin/Desktop/Kì%209/PRJ301/BaiTapDemoTrenLop/test/ProjectPRJTopic4/src/java/models/Role.java</file>
+            <file>file:/C:/Users/Admin/Desktop/Kì%209/PRJ301/BaiTapDemoTrenLop/test/ProjectPRJTopic4/src/java/models/Like.java</file>
+            <file>file:/C:/Users/Admin/Desktop/Kì%209/PRJ301/BaiTapDemoTrenLop/test/ProjectPRJTopic4/src/java/models/RecipeCard.java</file>
+            <file>file:/C:/Users/Admin/Desktop/Kì%209/PRJ301/BaiTapDemoTrenLop/test/ProjectPRJTopic4/src/java/models/Comment.java</file>
+            <file>file:/C:/Users/Admin/Desktop/Kì%209/PRJ301/BaiTapDemoTrenLop/test/ProjectPRJTopic4/web/views/User/MyRecipes.jsp</file>
+            <file>file:/C:/Users/Admin/Desktop/Kì%209/PRJ301/BaiTapDemoTrenLop/test/ProjectPRJTopic4/web/views/User/RecipeForm.jsp</file>
+            <file>file:/C:/Users/Admin/Desktop/Kì%209/PRJ301/BaiTapDemoTrenLop/test/ProjectPRJTopic4/src/java/controllers/UserListRecipeController.java</file>
+            <file>file:/C:/Users/Admin/Desktop/Kì%209/PRJ301/BaiTapDemoTrenLop/test/ProjectPRJTopic4/src/java/controllers/UserRecipeDetailController.java</file>
+            <file>file:/C:/Users/Admin/Desktop/Kì%209/PRJ301/BaiTapDemoTrenLop/test/ProjectPRJTopic4/src/java/dal/CategoryDAO.java</file>
+            <file>file:/C:/Users/Admin/Desktop/Kì%209/PRJ301/BaiTapDemoTrenLop/test/ProjectPRJTopic4/web/views/User/RecipeDetail.jsp</file>
+            <file>file:/C:/Users/Admin/Desktop/Kì%209/PRJ301/BaiTapDemoTrenLop/test/ProjectPRJTopic4/src/java/dal/CommentDAO.java</file>
+            <file>file:/C:/Users/Admin/Desktop/Kì%209/PRJ301/BaiTapDemoTrenLop/test/ProjectPRJTopic4/src/java/controllers/LogoutController.java</file>
+            <file>file:/C:/Users/Admin/Desktop/Kì%209/PRJ301/BaiTapDemoTrenLop/test/ProjectPRJTopic4/web/WEB-INF/web.xml</file>
+            <file>file:/C:/Users/Admin/Desktop/Kì%209/PRJ301/BaiTapDemoTrenLop/test/ProjectPRJTopic4/src/java/dal/AccountDAO.java</file>
+            <file>file:/C:/Users/Admin/Desktop/Kì%209/PRJ301/BaiTapDemoTrenLop/test/ProjectPRJTopic4/src/java/models/Category.java</file>
+            <file>file:/C:/Users/Admin/Desktop/Kì%209/PRJ301/BaiTapDemoTrenLop/test/ProjectPRJTopic4/src/java/models/Account.java</file>
+            <file>file:/C:/Users/Admin/Desktop/Kì%209/PRJ301/BaiTapDemoTrenLop/test/ProjectPRJTopic4/web/views/RegisterPage.jsp</file>
+            <file>file:/C:/Users/Admin/Desktop/Kì%209/PRJ301/BaiTapDemoTrenLop/test/ProjectPRJTopic4/src/java/models/Recipe.java</file>
+        </group>
+    </open-files>
+</project-private>
