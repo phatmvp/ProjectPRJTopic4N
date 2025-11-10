@@ -3,6 +3,7 @@
     <editor-bookmarks xmlns="http://www.netbeans.org/ns/editor-bookmarks/2" lastBookmarkId="0"/>
     <open-files xmlns="http://www.netbeans.org/ns/projectui-open-files/2">
         <group>
+            <file>file:/C:/Users/Admin/Desktop/Kì%209/PRJ301/BaiTapDemoTrenLop/test/ProjectPRJTopic4/src/java/controllers/UserFavoritController.java</file>
             <file>file:/C:/Users/Admin/Desktop/Kì%209/PRJ301/BaiTapDemoTrenLop/test/ProjectPRJTopic4/src/java/controllers/LoginController.java</file>
             <file>file:/C:/Users/Admin/Desktop/Kì%209/PRJ301/BaiTapDemoTrenLop/test/ProjectPRJTopic4/web/views/User/ListRecipe.jsp</file>
             <file>file:/C:/Users/Admin/Desktop/Kì%209/PRJ301/BaiTapDemoTrenLop/test/ProjectPRJTopic4/src/java/controllers/AdminController.java</file>
@@ -15,9 +16,11 @@
             <file>file:/C:/Users/Admin/Desktop/Kì%209/PRJ301/BaiTapDemoTrenLop/test/ProjectPRJTopic4/src/java/models/UserProfile.java</file>
             <file>file:/C:/Users/Admin/Desktop/Kì%209/PRJ301/BaiTapDemoTrenLop/test/ProjectPRJTopic4/src/java/controllers/HomeController.java</file>
             <file>file:/C:/Users/Admin/Desktop/Kì%209/PRJ301/BaiTapDemoTrenLop/test/ProjectPRJTopic4/web/views/includes/footer.jsp</file>
+            <file>file:/C:/Users/Admin/Desktop/Kì%209/PRJ301/BaiTapDemoTrenLop/test/ProjectPRJTopic4/web/views/User/ListFavorites.jsp</file>
             <file>file:/C:/Users/Admin/Desktop/Kì%209/PRJ301/BaiTapDemoTrenLop/test/ProjectPRJTopic4/src/java/controllers/AuthController.java</file>
             <file>file:/C:/Users/Admin/Desktop/Kì%209/PRJ301/BaiTapDemoTrenLop/test/ProjectPRJTopic4/src/java/models/Favorite.java</file>
             <file>file:/C:/Users/Admin/Desktop/Kì%209/PRJ301/BaiTapDemoTrenLop/test/ProjectPRJTopic4/src/java/controllers/UserMyRecipesController.java</file>
+            <file>file:/C:/Users/Admin/Desktop/Kì%209/PRJ301/BaiTapDemoTrenLop/test/ProjectPRJTopic4/src/java/dal/FavoriteDAO.java</file>
             <file>file:/C:/Users/Admin/Desktop/Kì%209/PRJ301/BaiTapDemoTrenLop/test/ProjectPRJTopic4/src/java/controllers/UserMyRecipeFormController.java</file>
             <file>file:/C:/Users/Admin/Desktop/Kì%209/PRJ301/BaiTapDemoTrenLop/test/ProjectPRJTopic4/src/java/models/Role.java</file>
             <file>file:/C:/Users/Admin/Desktop/Kì%209/PRJ301/BaiTapDemoTrenLop/test/ProjectPRJTopic4/src/java/models/Like.java</file>
@@ -39,6 +42,7 @@
             <file>file:/C:/Users/Admin/Desktop/Kì%209/PRJ301/BaiTapDemoTrenLop/test/ProjectPRJTopic4/src/java/models/Account.java</file>
             <file>file:/C:/Users/Admin/Desktop/Kì%209/PRJ301/BaiTapDemoTrenLop/test/ProjectPRJTopic4/web/views/RegisterPage.jsp</file>
             <file>file:/C:/Users/Admin/Desktop/Kì%209/PRJ301/BaiTapDemoTrenLop/test/ProjectPRJTopic4/src/java/controllers/UserCommentController.java</file>
+            <file>file:/C:/Users/Admin/Desktop/Kì%209/PRJ301/BaiTapDemoTrenLop/test/ProjectPRJTopic4/src/java/dal/LikeDAO.java</file>
             <file>file:/C:/Users/Admin/Desktop/Kì%209/PRJ301/BaiTapDemoTrenLop/test/ProjectPRJTopic4/src/java/models/Recipe.java</file>
         </group>
     </open-files>

@@ -24,6 +24,19 @@ public class RecipeCard {
     private Integer likeCount;
     private LocalDateTime createdAt;
     private String avatar;
+    private String description;
+
+    public RecipeCard() {
+    }
+
+    public String getDescription() {
+        return description;
+    }
+
+    public void setDescription(String description) {
+        this.description = description;
+    }
+    
 
     public int getRecipeId() {
         return recipeId;

@@ -15,6 +15,7 @@ import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.util.List;
+import java.util.Map;
 import models.Account;
 import models.Category;
 import models.RecipeCard;
@@ -28,7 +29,7 @@ public class HomeController extends HttpServlet {
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
-         RecipeDAO recipeDAO = new RecipeDAO();
+        RecipeDAO recipeDAO = new RecipeDAO();
         CategoryDAO categoryDAO = new CategoryDAO();
 
         // 1. Lấy công thức nổi bật (theo viewCount hoặc likeCount cao nhất)
@@ -42,10 +43,10 @@ public class HomeController extends HttpServlet {
         // 3. Lấy danh mục (để hiển thị trên homepage)
         List<Category> categories = categoryDAO.getAllCategories();
         request.setAttribute("categories", categories);
-        
-        
 
-      
+        List<Map<String, Object>> topChefs = recipeDAO.listTopChefsRaw(4);
+        request.setAttribute("topChefs", topChefs);
+
         RequestDispatcher rd = request.getRequestDispatcher("/views/HomePage.jsp");
         rd.forward(request, response);
 

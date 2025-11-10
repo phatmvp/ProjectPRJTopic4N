@@ -671,9 +671,68 @@
 
                 </div>
                 <div class="action-buttons">
-                    <button class="btn-action" type="button"><i class="fas fa-heart"></i> Yêu thích</button>
-                    <button class="btn-action" type="button"><i class="fas fa-share"></i> Chia sẻ</button>
-                    <button class="btn-action" type="button" onclick="window.print()"><i class="fas fa-print"></i> In</button>
+                    <c:choose>
+                        <c:when test="${!loggedIn}">
+                            <form action="${pageContext.request.contextPath}/login" method="get" style="display:inline;">
+                                <input type="hidden" name="redirect" value="${pageContext.request.contextPath}/recipedetail?id=${recipe.recipeId}" />
+                                <button class="btn-action" type="submit" title="Đăng nhập để yêu thích">
+                                    <i class="fas fa-heart"></i> Yêu thích
+                                </button>
+                            </form>
+                        </c:when>
+                        <c:when test="${liked}">
+                            <button class="btn-action" type="button" disabled
+                                    style="background: #ff4d6d; color: #fff; border-color: #ff4d6d;">
+                                <i class="fas fa-heart" style="color:#fff;"></i> Đã yêu thích
+                            </button>
+                        </c:when>
+                        <c:otherwise>
+                            <form action="${pageContext.request.contextPath}/recipedetail" method="post" style="display:inline;">
+                                <input type="hidden" name="id" value="${recipe.recipeId}" />
+                                <button class="btn-action" type="submit">
+                                    <i class="fas fa-heart"></i> Yêu thích
+                                </button>
+                            </form>
+                        </c:otherwise>
+                    </c:choose>
+                    <c:choose>
+
+                        <c:when test="${!loggedIn}">
+                            <form action="${pageContext.request.contextPath}/login" method="get" style="display:inline;">
+                                <input type="hidden" name="redirect" value="${pageContext.request.contextPath}/recipedetail?id=${recipe.recipeId}" />
+                                <button class="btn-action" type="submit" title="Đăng nhập để lưu công thức">
+                                    <i class="fas fa-bookmark"></i> Lưu công thức
+                                </button>
+                            </form>
+                        </c:when>
+
+
+                        <c:when test="${favorited}">
+                            <form action="${pageContext.request.contextPath}/recipedetail" method="post" style="display:inline;">
+                                <input type="hidden" name="id" value="${recipe.recipeId}" />
+                                <input type="hidden" name="op" value="unfavorite" />
+                                <button class="btn-action" type="submit"
+                                        style="background:#d8f3dc; color:#1b4332; border-color:#b7e4c7;">
+                                    <i class="fas fa-bookmark" style="color:#fff;"></i> Đã lưu
+                                </button>
+                            </form>
+                        </c:when>
+
+
+                        <c:otherwise>
+                            <form action="${pageContext.request.contextPath}/recipedetail" method="post" style="display:inline;">
+                                <input type="hidden" name="id" value="${recipe.recipeId}" />
+                                <input type="hidden" name="op" value="favorite" />
+                                <button class="btn-action" type="submit">
+                                    <i class="fas fa-bookmark"></i> Lưu công thức
+                                </button>
+                            </form>
+                        </c:otherwise>
+                    </c:choose>
+                    <button class="btn-action" type="button">
+                        <i class="fas fa-share"></i> Chia sẻ
+                    </button>
+
                 </div>
             </div>
 
@@ -862,35 +921,35 @@
 
         <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
         <script>
-                        // Rating stars cho form
-                        (function () {
-                            const container = document.getElementById('ratingInput');
-                            if (!container)
-                                return;
+            // Rating stars cho form
+            (function () {
+                const container = document.getElementById('ratingInput');
+                if (!container)
+                    return;
 
-                            const stars = container.querySelectorAll('.star');
-                            const ratingValue = document.getElementById('ratingValue');
+                const stars = container.querySelectorAll('.star');
+                const ratingValue = document.getElementById('ratingValue');
 
-                            stars.forEach(star => {
-                                star.addEventListener('click', function () {
-                                    const value = parseInt(this.dataset.value, 10) || 0;
-                                    ratingValue.value = value;
+                stars.forEach(star => {
+                    star.addEventListener('click', function () {
+                        const value = parseInt(this.dataset.value, 10) || 0;
+                        ratingValue.value = value;
 
-                                    stars.forEach(s => s.classList.remove('active'));
-                                    // đổi icon far -> fas cho các sao được chọn
-                                    stars.forEach((s, idx) => {
-                                        if (idx < value) {
-                                            s.classList.add('active');
-                                            s.classList.remove('fa-star-half-alt', 'far');
-                                            s.classList.add('fas');
-                                        } else {
-                                            s.classList.remove('active', 'fas');
-                                            s.classList.add('far');
-                                        }
-                                    });
-                                });
-                            });
-                        })();
+                        stars.forEach(s => s.classList.remove('active'));
+                        // đổi icon far -> fas cho các sao được chọn
+                        stars.forEach((s, idx) => {
+                            if (idx < value) {
+                                s.classList.add('active');
+                                s.classList.remove('fa-star-half-alt', 'far');
+                                s.classList.add('fas');
+                            } else {
+                                s.classList.remove('active', 'fas');
+                                s.classList.add('far');
+                            }
+                        });
+                    });
+                });
+            })();
         </script>
 
     </body>

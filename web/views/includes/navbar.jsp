@@ -238,7 +238,7 @@ session.getAttribute("username"); loggedIn = true; } %>
                     <li>
                         <a
                             class="dropdown-item"
-                            href="<%= request.getContextPath() %>/favorites"
+                            href="<%= request.getContextPath() %>/favorite-recipes"
                             >
                             <i class="bi bi-heart"></i> Món Ăn Yêu Thích
                         </a>

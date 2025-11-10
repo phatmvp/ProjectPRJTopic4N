@@ -11,6 +11,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
+import java.util.HashMap;
+import java.util.Map;
 
 /**
  *
@@ -168,6 +170,19 @@ public class RecipeDAO extends DBContext {
         }
         return false;
     }
+    
+    public boolean updateLikeCount(int recipeId, int likeCount) {
+        try {
+            String sql = "UPDATE Recipes SET likeCount = ? WHERE recipeId = ?";
+            stm = connection.prepareStatement(sql);
+            stm.setInt(1, likeCount);
+            stm.setInt(2, recipeId);
+            return stm.executeUpdate() > 0;
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return false;
+    }
 
     // 🔹 deleteRecipe(): Xóa cứng công thức theo id
     //    (Nếu muốn ẩn thay vì xóa, dùng hideRecipe)
@@ -289,25 +304,26 @@ public class RecipeDAO extends DBContext {
         List<RecipeCard> list = new ArrayList<>();
 
         String base = """
-        SELECT r.recipeId, r.title, r.image, r.cookingTime, r.difficulty,
-               r.servings, r.viewCount, r.likeCount, r.createdAt,
-               c.categoryName,
-               up.displayName, up.avatar,
-               cm.avgRating, cm.ratingCount
-        FROM Recipes r
-        JOIN Categories c ON r.categoryId = c.categoryId
-        LEFT JOIN UserProfiles up ON up.accountId = r.accountId
-        LEFT JOIN (
-            SELECT recipeId,
-                   AVG(CAST(rating AS FLOAT)) AS avgRating,
-                   COUNT(*) AS ratingCount
-            FROM Comments
-            GROUP BY recipeId
-        ) cm ON cm.recipeId = r.recipeId
-        WHERE r.isActive = 1
-          AND ( ? IS NULL OR ? = '' OR r.title LIKE ? OR r.ingredients LIKE ? )
-          AND ( ? IS NULL OR r.categoryId = ? )
-    """;
+SELECT r.recipeId, r.title, r.image, r.cookingTime, r.difficulty,
+       r.servings, r.viewCount, r.likeCount, r.createdAt,
+       r.description,                      -- 🆕 lấy mô tả
+       c.categoryName,
+       up.displayName, up.avatar,
+       cm.avgRating, cm.ratingCount
+FROM Recipes r
+JOIN Categories c ON r.categoryId = c.categoryId
+LEFT JOIN UserProfiles up ON up.accountId = r.accountId
+LEFT JOIN (
+    SELECT recipeId,
+           AVG(CAST(rating AS FLOAT)) AS avgRating,
+           COUNT(*) AS ratingCount
+    FROM Comments
+    GROUP BY recipeId
+) cm ON cm.recipeId = r.recipeId
+WHERE r.isActive = 1
+  AND ( ? IS NULL OR ? = '' OR r.title LIKE ? OR r.ingredients LIKE ? )
+  AND ( ? IS NULL OR r.categoryId = ? )
+""";
 
         // ORDER BY theo 'sort'
         String orderBy;
@@ -365,12 +381,58 @@ public class RecipeDAO extends DBContext {
                     rc.setCategoryName(rs.getString("categoryName"));
                     rc.setDisplayName(rs.getString("displayName"));
                     rc.setAvatar(rs.getString("avatar"));
-                    // không cần set avgRating/ratingCount nếu chưa hiển thị
+                    rc.setDescription(rs.getString("description"));
+
                     list.add(rc);
                 }
             }
         } catch (Exception e) {
             e.printStackTrace();
+        }
+        return list;
+    }
+
+    public List<Map<String, Object>> listTopChefsRaw(int limit) {
+        List<Map<String, Object>> list = new ArrayList<>();
+        String sql = """
+        WITH stats AS (
+            SELECT r.accountId,
+                   COUNT(*) AS recipeCount,
+                   SUM(ISNULL(r.likeCount,0)) AS totalLikes
+            FROM Recipes r
+            WHERE r.isActive = 1
+            GROUP BY r.accountId
+        )
+        SELECT TOP (?)
+               a.accountId,
+               up.displayName,
+               up.avatar,
+               up.bio,
+               ISNULL(s.recipeCount, 0) AS recipeCount,
+               ISNULL(s.totalLikes, 0)  AS totalLikes
+        FROM Accounts a
+        LEFT JOIN UserProfiles up ON up.accountId = a.accountId
+        LEFT JOIN stats s ON s.accountId = a.accountId
+        WHERE up.displayName IS NOT NULL
+        ORDER BY ISNULL(s.totalLikes,0) DESC, ISNULL(s.recipeCount,0) DESC, a.accountId
+        """;
+
+        try (PreparedStatement ps = connection.prepareStatement(sql)) {
+            ps.setInt(1, limit);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    Map<String, Object> row = new HashMap<>();
+                    row.put("accountId", rs.getString("accountId"));
+                    row.put("displayName", rs.getString("displayName"));
+                    row.put("avatar", rs.getString("avatar"));
+                    row.put("bio", rs.getString("bio"));
+                    row.put("recipeCount", rs.getInt("recipeCount"));
+                    row.put("totalLikes", rs.getInt("totalLikes"));
+                    list.add(row);
+                }
+            }
+        } catch (Exception e) {
+            System.out.println("listTopChefsRaw: " + e.getMessage());
         }
         return list;
     }
@@ -581,16 +643,25 @@ public class RecipeDAO extends DBContext {
     public RecipeCard getFeaturedRecipe() {
         String sql = """
         SELECT TOP 1 
-               r.recipeId, r.title, r.image, r.cookingTime, r.difficulty,
-               r.servings, r.viewCount, r.likeCount, r.createdAt,
+               r.recipeId, 
+               r.title, 
+               r.image, 
+               r.cookingTime, 
+               r.difficulty,
+               r.servings, 
+               r.viewCount, 
+               r.likeCount, 
+               r.createdAt,
+               r.description,      
                c.categoryName,
-               up.displayName, up.avatar
+               up.displayName, 
+               up.avatar
         FROM Recipes r
         JOIN Categories c ON r.categoryId = c.categoryId
         LEFT JOIN UserProfiles up ON up.accountId = r.accountId
         WHERE r.isActive = 1
         ORDER BY r.viewCount DESC, r.likeCount DESC
-    """;
+        """;
 
         try (PreparedStatement ps = connection.prepareStatement(sql); ResultSet rs = ps.executeQuery()) {
 
@@ -618,6 +689,8 @@ public class RecipeDAO extends DBContext {
                 rc.setDisplayName(rs.getString("displayName"));
                 rc.setAvatar(rs.getString("avatar"));
 
+                rc.setDescription(rs.getString("description"));
+
                 return rc;
             }
 
@@ -627,5 +700,4 @@ public class RecipeDAO extends DBContext {
 
         return null;
     }
-
 }

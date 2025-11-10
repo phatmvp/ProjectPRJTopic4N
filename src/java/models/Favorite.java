@@ -11,10 +11,11 @@ import java.time.LocalDateTime;
  * @author Admin
  */
 public class Favorite {
-     private String accountId;
+
+    private String accountId;
     private int recipeId;
     private LocalDateTime createdAt;
-    
+
     private Account account;
     private Recipe recipe;
 
@@ -68,5 +69,5 @@ public class Favorite {
     public void setRecipe(Recipe recipe) {
         this.recipe = recipe;
     }
-    
+
 }

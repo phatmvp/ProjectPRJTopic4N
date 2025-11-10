@@ -1535,11 +1535,23 @@
 
                                     <!-- Mô tả -->
                                     <p style="color: #666; margin-bottom: 20px; line-height: 1.7;">
-                                        Thuộc danh mục <strong><c:out value="${featured.categoryName}" /></strong>
-                                        <c:if test="${not empty featured.difficulty}">
-                                            • Độ khó: <strong><c:out value="${featured.difficulty}" /></strong>
+                                        <c:if test="${not empty featured.description}">
+                                            <c:if test="${fn:length(featured.description) > 180}">
+                                                <c:out value="${fn:substring(featured.description, 0, 180)}" />...
+                                            </c:if>
+                                            <c:if test="${fn:length(featured.description) <= 180}">
+                                                <c:out value="${featured.description}" />
+                                            </c:if>
+                                        </c:if>
+
+                                        <c:if test="${empty featured.description}">
+                                            Thuộc danh mục <strong><c:out value="${featured.categoryName}" /></strong>
+                                            <c:if test="${not empty featured.difficulty}">
+                                                • Độ khó: <strong><c:out value="${featured.difficulty}" /></strong>
+                                            </c:if>
                                         </c:if>
                                     </p>
+
 
 
                                     <!-- Thống kê -->
@@ -1601,6 +1613,7 @@
             </section>
 
             <!-- ===== CÔNG THỨC ===== -->
+
             <section class="mb-5">
                 <div class="container">
                     <div class="d-flex justify-content-between align-items-center mb-4">
@@ -1611,117 +1624,74 @@
                     </div>
 
                     <div class="row g-4">
-                        <div class="col-md-6 col-lg-4">
-                            <div class="recipe-card">
-                                <img
-                                    src="https://images.unsplash.com/photo-1579584425555-c3ce17fd4351?w=400"
-                                    class="recipe-img"
-                                    alt="Sushi"
-                                    />
-                                <div class="p-4">
-                                    <span class="badge-custom mb-2">Món Nhật</span>
-                                    <h5 class="mb-2 mt-2">Sushi Cá Hồi Tươi</h5>
-                                    <p class="recipe-meta mb-3">
-                                        <i class="bi bi-clock"></i> 30 phút • 
-                                        <i class="bi bi-people"></i> 2 người
-                                    </p>
-                                    <p class="text-muted mb-3">
-                                        Hướng dẫn làm sushi cá hồi tươi ngon chuẩn vị Nhật Bản với
-                                        các bước chi tiết.
-                                    </p>
-                                    <div
-                                        class="d-flex justify-content-between align-items-center"
-                                        >
-                                        <div class="d-flex align-items-center">
-                                            <img
-                                                src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRsoEAMYKHiwI5JH_IlxayW3-9UurHlASFy9A&s"
-                                                class="rounded-circle me-2"
-                                                width="35"
-                                                height="35"
-                                                />
-                                            <small class="author-info">Chef Minh</small>
-                                        </div>
-                                        <a href="#" class="btn btn-sm btn-gradient">Xem chi tiết</a>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
+                        <c:forEach var="r" items="${latestRecipes}" end="2">
+                            <div class="col-md-6 col-lg-4">
+                                <div class="recipe-card">
+                                    <img
+                                        src="${fn:startsWith(r.image,'http') 
+                                               ? r.image 
+                                               : pageContext.request.contextPath.concat('/images/').concat(r.image)}"
+                                        class="recipe-img"
+                                        alt="${r.title}"
+                                        loading="lazy"
+                                        />
+                                    <div class="p-4">
+                                        <span class="badge-custom mb-2">
+                                            <c:out value="${r.categoryName}" />
+                                        </span>
+                                        <h5 class="mb-2 mt-2">
+                                            <c:out value="${r.title}" />
+                                        </h5>
+                                        <p class="recipe-meta mb-3">
+                                            <i class="bi bi-clock"></i>
+                                            <c:out value="${r.cookingTime}" /> phút • 
+                                            <i class="bi bi-people"></i>
+                                            <c:out value="${r.servings}" /> người
+                                        </p>
+                                        <p class="text-muted mb-3">
+                                            <c:choose>
+                                                <c:when test="${not empty r.description}">
+                                                    <c:if test="${fn:length(r.description) > 180}">
+                                                        <c:out value="${fn:substring(r.description, 0, 180)}" />...
+                                                    </c:if>
+                                                    <c:if test="${fn:length(r.description) <= 180}">
+                                                        <c:out value="${r.description}" />
+                                                    </c:if>
+                                                </c:when>
+                                                <c:otherwise>
+                                                    <em>Chưa có mô tả</em>
+                                                </c:otherwise>
+                                            </c:choose>
+                                        </p>
 
-                        <div class="col-md-6 col-lg-4">
-                            <div class="recipe-card">
-                                <img
-                                    src="https://images.unsplash.com/photo-1621996346565-e3dbc646d9a9?w=400"
-                                    class="recipe-img"
-                                    alt="Pasta"
-                                    />
-                                <div class="p-4">
-                                    <span class="badge-custom mb-2">Món Ý</span>
-                                    <h5 class="mb-2 mt-2">Pasta Carbonara</h5>
-                                    <p class="recipe-meta mb-3">
-                                        <i class="bi bi-clock"></i> 25 phút • 
-                                        <i class="bi bi-people"></i> 3 người
-                                    </p>
-                                    <p class="text-muted mb-3">
-                                        Món ăn đặc trưng nước Ý với sốt kem trứng béo ngậy và thịt
-                                        xông khói thơm lừng.
-                                    </p>
-                                    <div
-                                        class="d-flex justify-content-between align-items-center"
-                                        >
-                                        <div class="d-flex align-items-center">
-                                            <img
-                                                src="https://i.pravatar.cc/40?img=2"
-                                                class="rounded-circle me-2"
-                                                width="35"
-                                                height="35"
-                                                />
-                                            <small class="author-info">Nga Nguyễn</small>
-                                        </div>
-                                        <a href="#" class="btn btn-sm btn-gradient">Xem chi tiết</a>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
 
-                        <div class="col-md-6 col-lg-4">
-                            <div class="recipe-card">
-                                <img
-                                    src="https://images.unsplash.com/photo-1547592166-23ac45744acd?w=400"
-                                    class="recipe-img"
-                                    alt="Soup"
-                                    />
-                                <div class="p-4">
-                                    <span class="badge-custom mb-2">Món Canh</span>
-                                    <h5 class="mb-2 mt-2">Súp Bí Đỏ Kem</h5>
-                                    <p class="recipe-meta mb-3">
-                                        <i class="bi bi-clock"></i> 20 phút • 
-                                        <i class="bi bi-people"></i> 4 người
-                                    </p>
-                                    <p class="text-muted mb-3">
-                                        Súp bí đỏ thơm ngon, béo nhẹ và bổ dưỡng, rất phù hợp cho
-                                        bữa sáng.
-                                    </p>
-                                    <div
-                                        class="d-flex justify-content-between align-items-center"
-                                        >
-                                        <div class="d-flex align-items-center">
-                                            <img
-                                                src="https://i.pravatar.cc/40?img=3"
-                                                class="rounded-circle me-2"
-                                                width="35"
-                                                height="35"
-                                                />
-                                            <small class="author-info">Thu Hương</small>
+                                        <div class="d-flex justify-content-between align-items-center">
+                                            <div class="d-flex align-items-center">
+                                                <img
+                                                    src="${not empty r.avatar 
+                                                           ? (fn:startsWith(r.avatar,'http') ? r.avatar 
+                                                           : pageContext.request.contextPath.concat('/images/').concat(r.avatar))
+                                                           : pageContext.request.contextPath.concat('/images/avatar-default.png')}"
+                                                    class="rounded-circle me-2"
+                                                    width="35"
+                                                    height="35"
+                                                    alt="${r.displayName}"
+                                                    />
+                                                <small class="author-info">
+                                                    <c:out value="${empty r.displayName ? 'Ẩn danh' : r.displayName}" />
+                                                </small>
+                                            </div>
+                                            <a href="recipedetail?id=${r.recipeId}" class="btn btn-sm btn-gradient">
+                                                Xem chi tiết
+                                            </a>
                                         </div>
-                                        <a href="#" class="btn btn-sm btn-gradient">Xem chi tiết</a>
                                     </div>
                                 </div>
                             </div>
-                        </div>
+                        </c:forEach>
                     </div>
                 </div>
             </section>
-
             <!-- ===== TOP CHEFS / USER PROFILES ===== -->
             <section class="mb-5">
                 <div class="container">
@@ -1733,90 +1703,42 @@
                     </div>
 
                     <div class="row g-4">
-                        <div class="col-6 col-md-4 col-lg-3">
-                            <div class="user-profile-card">
-                                <img
-                                    src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRsoEAMYKHiwI5JH_IlxayW3-9UurHlASFy9A&s"
-                                    class="user-avatar"
-                                    alt="Chef"
-                                    />
-                                <div class="user-name">Chef Minh</div>
-                                <div class="user-bio">Chuyên gia món Á</div>
-                                <div class="user-stats">
-                                    <div class="user-stat">
-                                        <div class="user-stat-value">156</div>
-                                        <div class="user-stat-label">Công thức</div>
+                        <c:if test="${empty topChefs}">
+                            <div class="col-12">
+                                <div class="alert alert-light text-center">Chưa có dữ liệu đầu bếp.</div>
+                            </div>
+                        </c:if>
+
+                        <c:forEach var="chef" items="${topChefs}">
+                            <div class="col-6 col-md-4 col-lg-3">
+                                <div class="user-profile-card">
+                                    <img
+                                        src="${not empty chef['avatar']
+                                               ? (fn:startsWith(chef['avatar'],'http')
+                                               ? chef['avatar']
+                                               : pageContext.request.contextPath.concat('/images/').concat(chef['avatar']))
+                                               : pageContext.request.contextPath.concat('/images/avatar-default.png')}"
+                                        class="user-avatar"
+                                        alt="${chef['displayName']}"
+                                        loading="lazy"
+                                        />
+                                    <div class="user-name"><c:out value="${chef['displayName']}" /></div>
+                                    <div class="user-bio">
+                                        <c:out value="${empty chef['bio'] ? 'Đầu bếp' : chef['bio']}" />
                                     </div>
-                                    <div class="user-stat">
-                                        <div class="user-stat-value">12K</div>
-                                        <div class="user-stat-label">Lượt thích</div>
+                                    <div class="user-stats">
+                                        <div class="user-stat">
+                                            <div class="user-stat-value"><c:out value="${chef['recipeCount']}" /></div>
+                                            <div class="user-stat-label">Công thức</div>
+                                        </div>
+                                        <div class="user-stat">
+                                            <div class="user-stat-value"><c:out value="${chef['totalLikes']}" /></div>
+                                            <div class="user-stat-label">Lượt thích</div>
+                                        </div>
                                     </div>
                                 </div>
                             </div>
-                        </div>
-                        <div class="col-6 col-md-4 col-lg-3">
-                            <div class="user-profile-card">
-                                <img
-                                    src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRsoEAMYKHiwI5JH_IlxayW3-9UurHlASFy9A&s"
-                                    class="user-avatar"
-                                    alt="Chef"
-                                    />
-                                <div class="user-name">Nga Nguyễn</div>
-                                <div class="user-bio">Master Chef</div>
-                                <div class="user-stats">
-                                    <div class="user-stat">
-                                        <div class="user-stat-value">203</div>
-                                        <div class="user-stat-label">Công thức</div>
-                                    </div>
-                                    <div class="user-stat">
-                                        <div class="user-stat-value">18K</div>
-                                        <div class="user-stat-label">Lượt thích</div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="col-6 col-md-4 col-lg-3">
-                            <div class="user-profile-card">
-                                <img
-                                    src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRsoEAMYKHiwI5JH_IlxayW3-9UurHlASFy9A&s"
-                                    class="user-avatar"
-                                    alt="Chef"
-                                    />
-                                <div class="user-name">Thu Hương</div>
-                                <div class="user-bio">Bếp trưởng chuyên nghiệp</div>
-                                <div class="user-stats">
-                                    <div class="user-stat">
-                                        <div class="user-stat-value">98</div>
-                                        <div class="user-stat-label">Công thức</div>
-                                    </div>
-                                    <div class="user-stat">
-                                        <div class="user-stat-value">9K</div>
-                                        <div class="user-stat-label">Lượt thích</div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="col-6 col-md-4 col-lg-3">
-                            <div class="user-profile-card">
-                                <img
-                                    src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRsoEAMYKHiwI5JH_IlxayW3-9UurHlASFy9A&s"
-                                    class="user-avatar"
-                                    alt="Chef"
-                                    />
-                                <div class="user-name">Anh Tuấn</div>
-                                <div class="user-bio">Chuyên món Âu</div>
-                                <div class="user-stats">
-                                    <div class="user-stat">
-                                        <div class="user-stat-value">124</div>
-                                        <div class="user-stat-label">Công thức</div>
-                                    </div>
-                                    <div class="user-stat">
-                                        <div class="user-stat-value">15K</div>
-                                        <div class="user-stat-label">Lượt thích</div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
+                        </c:forEach>
                     </div>
                 </div>
             </section>

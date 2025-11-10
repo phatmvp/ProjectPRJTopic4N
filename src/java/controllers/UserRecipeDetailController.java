@@ -15,8 +15,12 @@ import jakarta.servlet.http.HttpServletResponse;
 import models.Recipe;
 import models.UserProfile;
 import dal.CommentDAO;
+import dal.FavoriteDAO;
+import dal.LikeDAO;
+import jakarta.servlet.http.HttpSession;
 import models.Comment;
 import java.util.List;
+import models.Account;
 
 /**
  *
@@ -52,8 +56,24 @@ public class UserRecipeDetailController extends HttpServlet {
 
             UserProfile author = dao.getAuthorProfile(recipe.getAccount().getAccountId());
 
+            // tăng view
             dao.incrementView(id);
             recipe.setViewCount((recipe.getViewCount() == null ? 0 : recipe.getViewCount()) + 1);
+
+            // trạng thái đăng nhập + đã like chưa
+            HttpSession session = request.getSession(false);
+            Account acc = (session == null) ? null : (Account) session.getAttribute("account");
+            boolean liked = false;
+            boolean favorited = false;
+            if (acc != null) {
+                LikeDAO ldao = new LikeDAO();
+                liked = ldao.hasLiked(acc.getAccountId(), recipe.getRecipeId());
+                FavoriteDAO fdao = new FavoriteDAO();
+                favorited = fdao.hasFavorited(acc.getAccountId(), recipe.getRecipeId());
+            }
+            request.setAttribute("liked", liked);
+            request.setAttribute("favorited", favorited);
+            request.setAttribute("loggedIn", acc != null);
 
             request.setAttribute("recipe", recipe);
             request.setAttribute("author", author);
@@ -62,15 +82,63 @@ public class UserRecipeDetailController extends HttpServlet {
             RequestDispatcher rd = request.getRequestDispatcher("/views/User/RecipeDetail.jsp");
             rd.forward(request, response);
         } catch (Exception e) {
-            System.out.println(e);
+            e.printStackTrace();
+            response.sendError(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
         }
 
     }
 
     @Override
     protected void doPost(HttpServletRequest request, HttpServletResponse response)
-            throws ServletException, IOException {
-        doGet(request, response);
+            throws ServletException, IOException { // 1) Lấy id
+        String idRaw = request.getParameter("id");
+        Integer recipeId = null;
+        try {
+            recipeId = Integer.parseInt(idRaw);
+        } catch (Exception ignored) {
+        }
+        if (recipeId == null) {
+            response.sendError(HttpServletResponse.SC_BAD_REQUEST, "Missing recipe id");
+            return;
+        }
+
+        // 2) Check login
+        HttpSession session = request.getSession(false);
+        Account acc = (session == null) ? null : (Account) session.getAttribute("account");
+        String back = request.getContextPath() + "/recipedetail?id=" + recipeId;
+        if (acc == null) {
+            response.sendRedirect(request.getContextPath() + "/login?redirect=" + back);
+            return;
+        }
+
+        String op = request.getParameter("op");
+        try {
+            if ("favorite".equalsIgnoreCase(op)) {
+                FavoriteDAO fdao = new FavoriteDAO();
+                if (!fdao.hasFavorited(acc.getAccountId(), recipeId)) {
+                    fdao.addFavorite(acc.getAccountId(), recipeId);
+                }
+            } else if ("unfavorite".equalsIgnoreCase(op)) {
+                FavoriteDAO fdao = new FavoriteDAO();
+                fdao.removeFavorite(acc.getAccountId(), recipeId);
+            } else {
+                
+                LikeDAO ldao = new LikeDAO();
+                if (!ldao.hasLiked(acc.getAccountId(), recipeId)) {
+                    ldao.addLike(acc.getAccountId(), recipeId);
+                }
+                int total = ldao.countLikesByRecipe(recipeId);
+                RecipeDAO rdao = new RecipeDAO();
+                rdao.updateLikeCount(recipeId, total);
+            }
+
+        } catch (Exception e) {
+            e.printStackTrace();
+            // để tránh 500 lặp lại, vẫn redirect về trang chi tiết
+        }
+
+        // 4) PRG
+        response.sendRedirect(back);
     }
 
     @Override
