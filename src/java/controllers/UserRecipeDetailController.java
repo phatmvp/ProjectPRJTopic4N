@@ -27,42 +27,44 @@ public class UserRecipeDetailController extends HttpServlet {
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
-        String idRaw = request.getParameter("id");
-        Integer id = null;
         try {
-            id = Integer.parseInt(idRaw);
-        } catch (Exception ignored) {
+            String idRaw = request.getParameter("id");
+            Integer id = null;
+            try {
+                id = Integer.parseInt(idRaw);
+            } catch (Exception ignored) {
+            }
+
+            if (id == null) {
+                response.sendError(HttpServletResponse.SC_BAD_REQUEST, "Missing recipe id");
+                return;
+            }
+
+            RecipeDAO dao = new RecipeDAO();
+            Recipe recipe = dao.getRecipeDetail(id);
+            if (recipe == null) {
+                response.sendError(HttpServletResponse.SC_NOT_FOUND, "Recipe not found");
+                return;
+            }
+
+            CommentDAO cdao = new CommentDAO();
+            List<Comment> comments = cdao.listByRecipe(recipe.getRecipeId());
+
+            UserProfile author = dao.getAuthorProfile(recipe.getAccount().getAccountId());
+
+            dao.incrementView(id);
+            recipe.setViewCount((recipe.getViewCount() == null ? 0 : recipe.getViewCount()) + 1);
+
+            request.setAttribute("recipe", recipe);
+            request.setAttribute("author", author);
+            request.setAttribute("comments", comments);
+
+            RequestDispatcher rd = request.getRequestDispatcher("/views/User/RecipeDetail.jsp");
+            rd.forward(request, response);
+        } catch (Exception e) {
+            System.out.println(e);
         }
 
-        if (id == null) {
-            response.sendError(HttpServletResponse.SC_BAD_REQUEST, "Missing recipe id");
-            return;
-        }
-
-        RecipeDAO dao = new RecipeDAO();
-        Recipe recipe = dao.getRecipeDetail(id);
-        if (recipe == null) {
-            response.sendError(HttpServletResponse.SC_NOT_FOUND, "Recipe not found");
-            return;
-        }
-
-        CommentDAO cdao = new CommentDAO();
-        List<Comment> comments = cdao.listByRecipe(recipe.getRecipeId());
-        
-
-        // lấy profile tác giả để hiển thị tên + avatar
-        UserProfile author = dao.getAuthorProfile(recipe.getAccount().getAccountId());
-
-        // tăng view (đơn giản: update rồi cộng +1 ở object)
-        dao.incrementView(id);
-        recipe.setViewCount((recipe.getViewCount() == null ? 0 : recipe.getViewCount()) + 1);
-
-        request.setAttribute("recipe", recipe);
-        request.setAttribute("author", author); 
-        request.setAttribute("comments", comments);
-
-        RequestDispatcher rd = request.getRequestDispatcher("/views/User/RecipeDetail.jsp");
-        rd.forward(request, response);
     }
 
     @Override

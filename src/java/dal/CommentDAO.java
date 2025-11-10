@@ -39,15 +39,13 @@ public class CommentDAO extends DBContext {
                     Timestamp ts = rs.getTimestamp("createdAt");
                     cm.setCreatedAt(ts == null ? null : ts.toLocalDateTime());
 
-                    // gắn tối thiểu Recipe để giữ ngữ nghĩa (không cần đầy đủ)
                     Recipe r = new Recipe();
                     r.setRecipeId(recipeId);
                     cm.setRecipe(r);
 
-                    // map Account: nhét displayName vào account.username để JSP dùng luôn
                     Account acc = new Account();
                     acc.setAccountId(rs.getString("accountId"));
-                    acc.setUsername(rs.getString("displayName")); // <- dùng làm tên hiển thị
+                    acc.setUsername(rs.getString("displayName"));
                     cm.setAccount(acc);
 
                     list.add(cm);
@@ -57,5 +55,51 @@ public class CommentDAO extends DBContext {
             System.out.println("listByRecipe: " + e.getMessage());
         }
         return list;
+    }
+
+    // ✅ Tạo bình luận mới
+    public boolean create(Comment cmt) {
+        String sql = "INSERT INTO Comments (content, rating, recipeId, accountId, parentCommentId, createdAt) "
+                + "VALUES (?, ?, ?, ?, ?, GETDATE())";
+        try (PreparedStatement ps = connection.prepareStatement(sql)) {
+            ps.setString(1, cmt.getContent());
+            if (cmt.getRating() <= 0) {
+                ps.setNull(2, Types.INTEGER);
+            } else {
+                ps.setInt(2, cmt.getRating()); // 1..5
+            }
+            ps.setInt(3, cmt.getRecipe().getRecipeId());
+            ps.setString(4, cmt.getAccount().getAccountId());
+
+            if (cmt.getParentComment() == null) {
+                ps.setNull(5, Types.INTEGER);
+            } else {
+                ps.setInt(5, cmt.getParentComment().getCommentId());
+            }
+
+            return ps.executeUpdate() > 0;
+        } catch (SQLException e) {
+            System.out.println("create: " + e.getMessage());
+            return false;
+        }
+    }
+
+    // ✅ Cập nhật nội dung/rating (ràng buộc: chỉ chủ comment được sửa)
+    public boolean update(Comment cmt) {
+        String sql = "UPDATE Comments SET content = ?, rating = ? WHERE commentId = ? AND accountId = ?";
+        try (PreparedStatement ps = connection.prepareStatement(sql)) {
+            ps.setString(1, cmt.getContent());
+            if (cmt.getRating() <= 0) {
+                ps.setNull(2, Types.INTEGER);
+            } else {
+                ps.setInt(2, cmt.getRating());
+            }
+            ps.setInt(3, cmt.getCommentId());
+            ps.setString(4, cmt.getAccount().getAccountId());
+            return ps.executeUpdate() > 0;
+        } catch (SQLException e) {
+            System.out.println("update: " + e.getMessage());
+            return false;
+        }
     }
 }

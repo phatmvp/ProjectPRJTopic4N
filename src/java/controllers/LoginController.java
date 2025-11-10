@@ -41,12 +41,12 @@ public class LoginController extends HttpServlet {
 
         AccountDAO dao = new AccountDAO();
         Account account = dao.getAccountByEmail(email);
-        
 
         try {
             if (account != null && password.equals(account.getPassword())) {
 
                 HttpSession session = request.getSession();
+                session.setAttribute("account", account);
                 session.setAttribute("accountId", account.getAccountId());
                 session.setAttribute("username", account.getUsername());
                 session.setAttribute("roleId", account.getRole().getRoleId());

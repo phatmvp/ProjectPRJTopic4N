@@ -285,26 +285,66 @@ public class RecipeDAO extends DBContext {
     }
 
     //homepage
-    public List<RecipeCard> listPublicCards(String keyword) {
+    public List<RecipeCard> listPublicCards(String keyword, Integer categoryId, int page, int pageSize, String sort) {
         List<RecipeCard> list = new ArrayList<>();
-        String sql = """
+
+        String base = """
         SELECT r.recipeId, r.title, r.image, r.cookingTime, r.difficulty,
                r.servings, r.viewCount, r.likeCount, r.createdAt,
                c.categoryName,
-               up.displayName, up.avatar
+               up.displayName, up.avatar,
+               cm.avgRating, cm.ratingCount
         FROM Recipes r
         JOIN Categories c ON r.categoryId = c.categoryId
         LEFT JOIN UserProfiles up ON up.accountId = r.accountId
+        LEFT JOIN (
+            SELECT recipeId,
+                   AVG(CAST(rating AS FLOAT)) AS avgRating,
+                   COUNT(*) AS ratingCount
+            FROM Comments
+            GROUP BY recipeId
+        ) cm ON cm.recipeId = r.recipeId
         WHERE r.isActive = 1
           AND ( ? IS NULL OR ? = '' OR r.title LIKE ? OR r.ingredients LIKE ? )
-        ORDER BY r.createdAt DESC
+          AND ( ? IS NULL OR r.categoryId = ? )
     """;
+
+        // ORDER BY theo 'sort'
+        String orderBy;
+        switch (sort) {
+            case "popular":
+                orderBy = " ORDER BY ISNULL(r.viewCount,0) DESC, ISNULL(r.likeCount,0) DESC, r.createdAt DESC ";
+                break;
+            case "rating":
+                orderBy = " ORDER BY ISNULL(cm.avgRating,0) DESC, ISNULL(cm.ratingCount,0) DESC, r.createdAt DESC ";
+                break;
+            case "time":
+                orderBy = " ORDER BY r.cookingTime ASC, r.createdAt DESC ";
+                break;
+            case "new":
+            default:
+                orderBy = " ORDER BY r.createdAt DESC ";
+        }
+
+        String paging = " OFFSET ? ROWS FETCH NEXT ? ROWS ONLY ";
+        String sql = base + orderBy + paging;
+
         try (PreparedStatement ps = connection.prepareStatement(sql)) {
-            String like = keyword == null ? null : "%" + keyword + "%";
+            String like = (keyword == null || keyword.isBlank()) ? null : "%" + keyword.trim() + "%";
             ps.setString(1, keyword);
             ps.setString(2, keyword);
             ps.setString(3, like);
             ps.setString(4, like);
+            if (categoryId == null) {
+                ps.setNull(5, java.sql.Types.INTEGER);
+                ps.setNull(6, java.sql.Types.INTEGER);
+            } else {
+                ps.setInt(5, categoryId);
+                ps.setInt(6, categoryId);
+            }
+            int offset = (page - 1) * pageSize;
+            ps.setInt(7, offset);
+            ps.setInt(8, pageSize);
 
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
@@ -320,20 +360,53 @@ public class RecipeDAO extends DBContext {
                     rc.setViewCount(rs.wasNull() ? null : vc);
                     int lc = rs.getInt("likeCount");
                     rc.setLikeCount(rs.wasNull() ? null : lc);
-                    Timestamp ts = rs.getTimestamp("createdAt");
+                    java.sql.Timestamp ts = rs.getTimestamp("createdAt");
                     rc.setCreatedAt(ts == null ? null : ts.toLocalDateTime());
                     rc.setCategoryName(rs.getString("categoryName"));
                     rc.setDisplayName(rs.getString("displayName"));
                     rc.setAvatar(rs.getString("avatar"));
+                    // không cần set avgRating/ratingCount nếu chưa hiển thị
                     list.add(rc);
                 }
             }
-        } catch (SQLException e) {
-            System.out.println("listPublicCards: " + e.getMessage());
+        } catch (Exception e) {
+            e.printStackTrace();
         }
         return list;
     }
-    
+
+    public int countPublicRecipes(String keyword, Integer categoryId) {
+        String sql = """
+        SELECT COUNT(*) FROM Recipes r
+        WHERE r.isActive = 1
+          AND ( ? IS NULL OR ? = '' OR r.title LIKE ? OR r.ingredients LIKE ? )
+          AND ( ? IS NULL OR r.categoryId = ? )
+    """;
+        try (PreparedStatement ps = connection.prepareStatement(sql)) {
+            String like = (keyword == null || keyword.isBlank()) ? null : "%" + keyword.trim() + "%";
+            ps.setString(1, keyword);
+            ps.setString(2, keyword);
+            ps.setString(3, like);
+            ps.setString(4, like);
+            if (categoryId == null) {
+                ps.setNull(5, java.sql.Types.INTEGER);
+                ps.setNull(6, java.sql.Types.INTEGER);
+            } else {
+                ps.setInt(5, categoryId);
+                ps.setInt(6, categoryId);
+            }
+
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    return rs.getInt(1);
+                }
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return 0;
+    }
+
     // 🔹 getRecipeDetail(): lấy chi tiết 1 recipe (kèm Category), chỉ trả nếu isActive=1
     public Recipe getRecipeDetail(int recipeId) {
         String sql = """
@@ -438,6 +511,121 @@ public class RecipeDAO extends DBContext {
                 .replace("\n", "$")
                 .replaceAll("\\$+", "\\$")
                 .trim();
+    }
+
+    public List<Recipe> findRecipes(Integer categoryId, String search) {
+        List<Recipe> list = new ArrayList<>();
+        try {
+            StringBuilder sql = new StringBuilder(
+                    "SELECT r.recipeId, r.title, r.image, r.cookingTime, r.difficulty, "
+                    + "       r.createdAt, r.isActive, r.servings, r.videoUrl, r.viewCount, r.likeCount, "
+                    + "       c.categoryId, c.categoryName "
+                    + "FROM Recipes r "
+                    + "JOIN Categories c ON r.categoryId = c.categoryId "
+                    + // đúng FK, nhưng đừng để comment chen giữa chuỗi
+                    "WHERE r.isActive = 1 "
+            );
+
+            List<Object> params = new ArrayList<>();
+            if (categoryId != null) {
+                sql.append(" AND r.categoryId = ? ");
+                params.add(categoryId);
+            }
+            if (search != null && !search.isBlank()) {
+                sql.append(" AND (r.title LIKE ? OR r.ingredients LIKE ?) ");
+                String kw = "%" + search.trim() + "%";
+                params.add(kw);
+                params.add(kw);
+            }
+            sql.append(" ORDER BY r.createdAt DESC ");
+
+            stm = connection.prepareStatement(sql.toString());
+            for (int i = 0; i < params.size(); i++) {
+                stm.setObject(i + 1, params.get(i));
+            }
+
+            rs = stm.executeQuery();
+            while (rs.next()) {
+                Recipe r = new Recipe();
+                r.setRecipeId(rs.getInt("recipeId"));
+                r.setTitle(rs.getString("title"));
+                r.setImage(rs.getString("image"));
+                r.setCookingTime((Integer) rs.getObject("cookingTime"));
+                r.setDifficulty(rs.getString("difficulty"));
+
+                java.sql.Timestamp ts = rs.getTimestamp("createdAt");
+                if (ts != null) {
+                    r.setCreatedAt(ts.toLocalDateTime());
+                }
+
+                // LƯU Ý: method setter phải khớp với model của bạn
+                // Nếu field là 'isActive' thì setter có thể là setActive(boolean) hoặc setIsActive(boolean)
+                r.setActive(rs.getBoolean("isActive")); // đổi thành setIsActive(...) nếu class Recipe dùng tên đó
+
+                r.setServings((Integer) rs.getObject("servings"));
+                r.setVideoUrl(rs.getString("videoUrl"));
+                r.setViewCount((Integer) rs.getObject("viewCount"));
+                r.setLikeCount((Integer) rs.getObject("likeCount"));
+
+                Category c = new Category(rs.getInt("categoryId"), rs.getString("categoryName"));
+                r.setCategory(c);
+
+                list.add(r);
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return list;
+    }
+
+    public RecipeCard getFeaturedRecipe() {
+        String sql = """
+        SELECT TOP 1 
+               r.recipeId, r.title, r.image, r.cookingTime, r.difficulty,
+               r.servings, r.viewCount, r.likeCount, r.createdAt,
+               c.categoryName,
+               up.displayName, up.avatar
+        FROM Recipes r
+        JOIN Categories c ON r.categoryId = c.categoryId
+        LEFT JOIN UserProfiles up ON up.accountId = r.accountId
+        WHERE r.isActive = 1
+        ORDER BY r.viewCount DESC, r.likeCount DESC
+    """;
+
+        try (PreparedStatement ps = connection.prepareStatement(sql); ResultSet rs = ps.executeQuery()) {
+
+            if (rs.next()) {
+                RecipeCard rc = new RecipeCard();
+                rc.setRecipeId(rs.getInt("recipeId"));
+                rc.setTitle(rs.getString("title"));
+                rc.setImage(rs.getString("image"));
+                rc.setCookingTime(rs.getInt("cookingTime"));
+                rc.setDifficulty(rs.getString("difficulty"));
+
+                int sv = rs.getInt("servings");
+                rc.setServings(rs.wasNull() ? null : sv);
+
+                int vc = rs.getInt("viewCount");
+                rc.setViewCount(rs.wasNull() ? null : vc);
+
+                int lc = rs.getInt("likeCount");
+                rc.setLikeCount(rs.wasNull() ? null : lc);
+
+                Timestamp ts = rs.getTimestamp("createdAt");
+                rc.setCreatedAt(ts == null ? null : ts.toLocalDateTime());
+
+                rc.setCategoryName(rs.getString("categoryName"));
+                rc.setDisplayName(rs.getString("displayName"));
+                rc.setAvatar(rs.getString("avatar"));
+
+                return rc;
+            }
+
+        } catch (SQLException e) {
+            System.out.println("getFeaturedRecipe: " + e.getMessage());
+        }
+
+        return null;
     }
 
 }

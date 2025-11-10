@@ -8,6 +8,8 @@
 <%@ taglib uri="http://java.sun.com/jsp/jstl/core" prefix="c" %>
 <%@ taglib uri="http://java.sun.com/jsp/jstl/functions" prefix="fn" %>
 
+
+
 <!DOCTYPE html>
 <html lang="vi">    
     <head>
@@ -17,6 +19,35 @@
         <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
         <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
         <style>
+            .filter-pills {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 8px;
+                margin-bottom: 16px;
+            }
+
+            .filter-pills .pill {
+                display: inline-block;
+                padding: 6px 14px;
+                border: 1px solid #ddd;
+                border-radius: 20px;
+                background-color: #f8f8f8;
+                color: #333;
+                text-decoration: none;
+                font-size: 14px;
+                transition: all 0.2s ease;
+            }
+
+            .filter-pills .pill:hover {
+                background-color: #e6e6e6;
+            }
+
+            .filter-pills .pill.active {
+                background-color: #4CAF50; /* xanh nhẹ */
+                color: #fff;
+                border-color: #4CAF50;
+                font-weight: 500;
+            }
             :root {
                 --primary: #ff6b6b;
                 --secondary: #feca57;
@@ -475,32 +506,43 @@
                     <ol class="breadcrumb">
                         <li class="breadcrumb-item"><a href="homepage"><i class="fas fa-home"></i> Trang chủ</a></li>
                         <li class="breadcrumb-item"><a href="listRecipe">Công thức</a></li>
-
                     </ol>
                 </nav>
             </div>
         </div>
 
-        <!-- Hero Section -->
+        <!-- Hero Section hiển thị Category khi lọc: -->
         <section class="hero-section">
             <div class="hero-content">
-                <h1 class="hero-title">Khám Phá Ẩm Thực</h1>
-                <p class="hero-subtitle">Hàng ngàn công thức nấu ăn từ khắp nơi trên thế giới</p>
+                <h1 class="hero-title">
+                    <c:choose>
+                        <c:when test="${not empty currentCategory}">${currentCategory.categoryName}</c:when>
+                        <c:otherwise>Khám Phá Ẩm Thực</c:otherwise>
+                    </c:choose>
+                </h1>
+                <p class="hero-subtitle">
+                    <c:choose>
+                        <c:when test="${not empty currentCategory}">
+                            Công thức thuộc danh mục: ${currentCategory.categoryName}
+                        </c:when>
+                        <c:otherwise>Hàng ngàn công thức nấu ăn từ khắp nơi trên thế giới</c:otherwise>
+                    </c:choose>
+                </p>
             </div>
         </section>
+
 
         <!-- Main Content -->
         <div class="container">
             <!-- Search Container -->
             <div class="search-container">
                 <div class="search-card">
-                    <form method="get">
+                    <form method="get" action="listRecipe">
                         <div class="row g-3">
                             <div class="col-md-9">
                                 <input type="text" class="form-control search-input" name="search"
                                        value="${fn:escapeXml(search)}"
                                        placeholder="Tìm kiếm công thức, nguyên liệu, món ăn...">
-
                             </div>
                             <div class="col-md-3">
                                 <button type="submit" class="btn btn-modern w-100">
@@ -508,15 +550,36 @@
                                 </button>
                             </div>
                         </div>
-                        <div class="filter-pills">
-                            <span class="pill active">Tất cả</span>
-                            <span class="pill">Món Việt</span>
-                            <span class="pill">Món Khai Vị</span>
-                            <span class="pill">Món Tráng Miệng</span>
-                            <span class="pill">Dễ làm</span>
-                            <span class="pill">Nhanh gọn</span>
+
+
+                        <!-- Pills động -->
+                        <div class="filter-pills" style="margin-top:12px">
+                            <!-- Tất cả -->
+                            <c:url var="allUrl" value="listRecipe">
+                                <c:if test="${not empty search}">
+                                    <c:param name="search" value="${search}" />
+                                </c:if>
+                            </c:url>
+                            <a class="pill ${empty categoryId ? 'active' : ''}" href="${allUrl}">Tất cả</a>
+
+
+
+                            <!-- Theo danh mục -->
+                            <c:forEach var="cat" items="${categories}">
+                                <c:url var="catUrl" value="listRecipe">
+                                    <c:param name="categoryId" value="${cat.categoryId}" />
+                                    <c:if test="${not empty search}">
+                                        <c:param name="search" value="${search}" />
+                                    </c:if>
+                                </c:url>
+                                <a class="pill ${categoryId == cat.categoryId ? 'active' : ''}" href="${catUrl}">
+                                    <c:out value="${cat.categoryName}" />
+                                </a>
+                            </c:forEach>
                         </div>
+
                     </form>
+
                 </div>
             </div>
 
@@ -525,13 +588,24 @@
                 <div class="results-count">
                     Hiển thị <strong><c:out value="${totalRecipes}" /></strong> công thức
                 </div>
-                <select class="sort-dropdown">
-                    <option>Mới nhất</option>
-                    <option>Phổ biến nhất</option>
-                    <option>Đánh giá cao</option>
-                    <option>Thời gian nấu</option>
-                </select>
+
+                <form method="get" action="listRecipe" id="sortForm">
+                    <input type="hidden" name="search" value="${fn:escapeXml(search)}"/>
+                    <c:if test="${not empty categoryId}">
+                        <input type="hidden" name="categoryId" value="${categoryId}"/>
+                    </c:if>
+                    <!-- khi đổi sort thì về trang 1 -->
+                    <input type="hidden" name="page" value="1"/>
+
+                    <select class="sort-dropdown" name="sort" onchange="document.getElementById('sortForm').submit()">
+                        <option value="new"     ${sort eq 'new' ? 'selected' : ''}>Mới nhất</option>
+                        <option value="popular" ${sort eq 'popular' ? 'selected' : ''}>Phổ biến nhất</option>
+                        <option value="rating"  ${sort eq 'rating' ? 'selected' : ''}>Đánh giá cao</option>
+                        <option value="time"    ${sort eq 'time' ? 'selected' : ''}>Thời gian nấu</option>
+                    </select>
+                </form>
             </div>
+
 
             <!-- Recipe Grid -->
             <div class="recipe-grid">
@@ -555,8 +629,18 @@
 
                     <div class="recipe-card-modern">
                         <div class="recipe-image-container">
-                            <img src="${pageContext.request.contextPath}/images/<c:out value='${recipe.image}' />"
-                                 alt="<c:out value='${recipe.title}' />">
+                            <c:choose>
+                                <c:when test="${not empty recipe.image && fn:startsWith(recipe.image, '/')}">
+                                    <img src="${pageContext.request.contextPath}${recipe.image}"
+                                         alt="<c:out value='${recipe.title}' />">
+                                </c:when>
+
+
+                                <c:otherwise>
+                                    <img src="${pageContext.request.contextPath}/images/<c:out value='${recipe.image}' />"
+                                         alt="<c:out value='${recipe.title}' />">
+                                </c:otherwise>
+                            </c:choose>
 
                             <div class="image-overlay"></div>
                             <div class="recipe-badges">
@@ -565,18 +649,23 @@
                             </div>
                         </div>
 
+
                         <div class="recipe-content">
                             <h3 class="recipe-title-modern"><c:out value="${recipe.title}" /></h3>
 
                             <div class="recipe-author">
                                 <div class="author-avatar">
-                                    <img src="${pageContext.request.contextPath}/images/avatars/<c:out value='${recipe.avatar}' />"
+                                    <img src="${pageContext.request.contextPath}/images/<c:out value='${recipe.avatar}' />"
                                          alt="<c:out value='${recipe.displayName}' />">
 
                                 </div>
                                 <div class="author-info">
                                     <div class="author-name"><c:out value="${recipe.displayName}" /></div>
-                                    <div class="author-date"><c:out value="${recipe.createdAt}" /></div>
+                                    <div class="author-date">
+                                        ${fn:substringBefore(recipe.createdAt, 'T')}
+                                    </div>
+
+
                                 </div>
                             </div>
 
@@ -609,13 +698,46 @@
 
             <!-- Pagination -->
             <div class="pagination-modern">
-                <button class="page-btn"><i class="fas fa-chevron-left"></i></button>
-                <button class="page-btn active">1</button>
-                <button class="page-btn">2</button>
-                <button class="page-btn">3</button>
-                <button class="page-btn">4</button>
-                <button class="page-btn"><i class="fas fa-chevron-right"></i></button>
+                <c:if test="${page > 1}">
+                    <c:url var="prevUrl" value="listRecipe">
+                        <c:param name="page" value="${page - 1}" />
+                        <c:if test="${not empty categoryId}">
+                            <c:param name="categoryId" value="${categoryId}" />
+                        </c:if>
+                        <c:if test="${not empty search}">
+                            <c:param name="search" value="${search}" />
+                        </c:if>
+                    </c:url>
+                    <a class="page-btn" href="${prevUrl}"><i class="fas fa-chevron-left"></i></a>
+                    </c:if>
+
+                <c:forEach var="i" begin="1" end="${totalPages}">
+                    <c:url var="pageUrl" value="listRecipe">
+                        <c:param name="page" value="${i}" />
+                        <c:if test="${not empty categoryId}">
+                            <c:param name="categoryId" value="${categoryId}" />
+                        </c:if>
+                        <c:if test="${not empty search}">
+                            <c:param name="search" value="${search}" />
+                        </c:if>
+                    </c:url>
+                    <a class="page-btn ${i == page ? 'active' : ''}" href="${pageUrl}">${i}</a>
+                </c:forEach>
+
+                <c:if test="${page < totalPages}">
+                    <c:url var="nextUrl" value="listRecipe">
+                        <c:param name="page" value="${page + 1}" />
+                        <c:if test="${not empty categoryId}">
+                            <c:param name="categoryId" value="${categoryId}" />
+                        </c:if>
+                        <c:if test="${not empty search}">
+                            <c:param name="search" value="${search}" />
+                        </c:if>
+                    </c:url>
+                    <a class="page-btn" href="${nextUrl}"><i class="fas fa-chevron-right"></i></a>
+                    </c:if>
             </div>
+
         </div>
 
         <%@ include file="../includes/footer.jsp" %>

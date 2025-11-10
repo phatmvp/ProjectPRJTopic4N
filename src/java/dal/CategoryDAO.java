@@ -27,7 +27,7 @@ public class CategoryDAO extends DBContext {
                 list.add(c);
             }
         } catch (Exception e) {
-            System.out.println("getAllCategories: " + e.getMessage());
+            e.printStackTrace();
         }
         return list;
     }

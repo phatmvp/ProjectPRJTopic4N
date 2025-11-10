@@ -1,12 +1,27 @@
 <%-- 
     Document   : RecipeDetail
-    Created on : Oct 29, 2025, 10:47:43 AM
+    Created on : Nov 7, 2025, 1:42:30 PM
     Author     : Admin
 --%>
+
 
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
 <%@ taglib uri="http://java.sun.com/jsp/jstl/core" prefix="c" %>
 <%@ taglib uri="http://java.sun.com/jsp/jstl/functions" prefix="fn" %>
+<%@ taglib uri="http://java.sun.com/jsp/jstl/fmt" prefix="fmt" %>
+
+
+<c:set var="authorDisplayName" value="${author != null ? author.displayName : 'Người dùng'}" />
+<c:set var="authorAvatarUrl" value="https://i.pravatar.cc/150?u=default" />
+
+<c:if test="${not empty author and not empty author.avatar and fn:startsWith(author.avatar,'http')}">
+    <c:set var="authorAvatarUrl" value="${author.avatar}" />
+</c:if>
+<c:if test="${not empty author and not empty author.avatar and not fn:startsWith(author.avatar,'http')}">
+    <c:set var="authorAvatarUrl" value="${pageContext.request.contextPath}/images/${author.avatar}" />
+</c:if>
+
+
 
 <!DOCTYPE html>
 <html lang="vi">
@@ -17,6 +32,26 @@
         <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
         <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
         <style>
+            .author-mini{
+                display:flex;
+                align-items:center;
+                gap:10px;
+                margin-top:6px;
+            }
+            .author-mini-avatar{
+                width:36px;
+                height:36px;
+                border-radius:50%;
+                object-fit:cover;
+            }
+            .author-mini .byline {
+                font-size:.9rem;
+                color:#666;
+            }
+            .recipe-badges .badge-difficulty {
+                text-transform:capitalize;
+            }
+
             :root {
                 --primary: #ff6b6b;
                 --secondary: #feca57;
@@ -70,18 +105,25 @@
             }
 
             /* Main Content */
-            .recipe-header {
-                background: white;
-                border-radius: 8px;
-                overflow: hidden;
-                margin-bottom: 30px;
-                border: 1px solid #ddd;
+            .recipe-header{
+                display: grid;
+                grid-template-columns: minmax(260px,340px) 1fr; /* trái: ảnh, phải: info */
+                gap: 20px;
+                align-items: start;
+                padding: 16px;
+                background: #fff;
+                border: 1px solid #eee;
+                border-radius: 12px;
+                box-shadow: 0 2px 10px rgba(0,0,0,.04);
             }
 
-            .recipe-header-image {
+            .recipe-header-image{
                 width: 100%;
-                height: 400px;
+                height: auto;           /* ← quan trọng: bỏ fix height */
+                aspect-ratio: 4/3;      /* giữ tỉ lệ đẹp */
                 object-fit: cover;
+                border-radius: 10px;
+                display: block;
             }
 
             .recipe-header-info {
@@ -95,24 +137,24 @@
                 margin-bottom: 15px;
             }
 
-            .recipe-meta-info {
-                display: flex;
-                gap: 25px;
-                margin-bottom: 20px;
-                flex-wrap: wrap;
+            .recipe-meta-info{
+                display: grid;
+                grid-template-columns: repeat(4, max-content);
+                gap: 10px 12px;
+                margin-top: 12px !important; /* giữ margin cũ nếu inline style */
             }
-
-            .meta-block {
-                display: flex;
+            .meta-block{
+                display: inline-flex;
                 align-items: center;
-                gap: 10px;
+                gap: 8px;
+                padding: 6px 10px;
+                border: 1px solid #eee;
+                border-radius: 8px;
+                font-size: 13px;
+                color: #444;
             }
-
-            .meta-icon {
-                font-size: 1.2rem;
-                color: var(--primary);
-                width: 30px;
-                text-align: center;
+            .meta-icon{
+                color:#888;
             }
 
             .meta-content h6 {
@@ -129,11 +171,11 @@
                 color: var(--dark);
             }
 
-            .recipe-badges {
-                display: flex;
-                gap: 10px;
-                margin-bottom: 15px;
-                flex-wrap: wrap;
+            .recipe-badges{
+                display:flex;
+                gap:8px;
+                flex-wrap:wrap;
+                margin:6px 0 8px;
             }
 
             .badge-category {
@@ -270,13 +312,22 @@
             .ingredient-item {
                 display: flex;
                 align-items: flex-start;
-                gap: 12px;
-                padding: 12px 0;
+                gap: 10px;
+                padding: 8px 0;
                 border-bottom: 1px solid #f0f0f0;
             }
 
-            .ingredient-item:last-child {
-                border-bottom: none;
+            .ingredient-bullet {
+
+                font-weight: bold;
+                font-size: 18px;
+                line-height: 1;
+                margin-top: 2px;
+            }
+
+            .ingredient-text {
+                font-size: 0.95rem;
+                color: #555;
             }
 
             .ingredient-checkbox {
@@ -360,6 +411,8 @@
                 height: 100%;
                 border: none;
             }
+
+
 
             /* Comments Section */
             .comments-section {
@@ -489,9 +542,7 @@
                     font-size: 1.5rem;
                 }
 
-                .recipe-header-image {
-                    height: 300px;
-                }
+
 
                 .author-section {
                     flex-direction: column;
@@ -537,88 +588,95 @@
         <div class="container">
             <!-- Recipe Header -->
             <div class="recipe-header">
-                <img src="${fn:startsWith(recipe.image,'http') ? recipe.image : pageContext.request.contextPath.concat('/images/').concat(recipe.image)}"
-                     alt="<c:out value='${recipe.title}' />" class="recipe-header-image">
+                <img
+                    src="${fn:startsWith(recipe.image,'http') ? recipe.image : pageContext.request.contextPath.concat('/images/').concat(recipe.image)}"
+                    alt="${recipe.title}"
+                    class="recipe-header-image"
+                    loading="lazy">
+
                 <div class="recipe-header-info">
+                    <!-- Tiêu đề + badges + author-mini -->
+                    <h1 class="recipe-title">${recipe.title}</h1>
+
                     <div class="recipe-badges">
-                        <span class="badge-category"><c:out value="${recipe.category.categoryName}" /></span>
-
-                        <c:choose>
-                            <c:when test="${not empty author && fn:startsWith(author.avatar,'http')}">
-                                <img src="<c:out value='${author.avatar}' />" alt="<c:out value='${author.displayName}' />">
-                            </c:when>
-                            <c:when test="${not empty author}">
-                                <img src="${pageContext.request.contextPath}/images/avatars/<c:out value='${author.avatar}' />"
-                                     alt="<c:out value='${author.displayName}' />">
-                            </c:when>
-                            <c:otherwise>
-                                <img src="https://i.pravatar.cc/150?u=default" alt="User">
-                            </c:otherwise>
-                        </c:choose>
-
-                        <h5><c:out value="${author != null ? author.displayName : 'Người dùng'}" /></h5>
-                        <p><c:out value="${recipe.createdAt}" /></p>
+                        <span class="badge-category">${recipe.category.categoryName}</span>
+                        <c:if test="${not empty recipe.difficulty}">
+                            <span class="badge-difficulty ${fn:toLowerCase(recipe.difficulty)}">
+                                ${recipe.difficulty}
+                            </span>
+                        </c:if>
                     </div>
-                    <h1 class="recipe-title"><c:out value="${recipe.title}" /></h1>
-                    <div class="recipe-meta-info">
+
+                    <!-- Tác giả gọn trong header -->
+                    <div class="author-mini">
+                        <img src="${authorAvatarUrl}" alt="Ảnh tác giả ${authorDisplayName}" class="author-mini-avatar">
+                        <div class="byline">
+                            <strong>${authorDisplayName}</strong>
+                            •
+                            <time datetime="${fn:substringBefore(recipe.createdAt, 'T')}">
+                                ${fn:substringBefore(recipe.createdAt, 'T')}
+                            </time>
+
+
+                        </div>
+                    </div>
+
+                    <!-- Meta info -->
+                    <div class="recipe-meta-info" style="margin-top:18px;">
                         <div class="meta-block">
                             <div class="meta-icon"><i class="fas fa-clock"></i></div>
                             <div class="meta-content">
                                 <h6>Thời gian nấu</h6>
-                                <p><c:out value="${recipe.cookingTime}" /> phút</p>
+                                <p>${recipe.cookingTime} phút</p>
                             </div>
                         </div>
                         <div class="meta-block">
                             <div class="meta-icon"><i class="fas fa-users"></i></div>
                             <div class="meta-content">
                                 <h6>Khẩu phần</h6>
-                                <p><c:out value="${recipe.servings}" /> người</p>
+                                <p>${recipe.servings} người</p>
                             </div>
                         </div>
                         <div class="meta-block">
                             <div class="meta-icon"><i class="fas fa-eye"></i></div>
                             <div class="meta-content">
                                 <h6>Lượt xem</h6>
-                                <p><c:out value="${recipe.viewCount}" /></p>
+                                <p>${recipe.viewCount}</p>
                             </div>
                         </div>
                         <div class="meta-block">
                             <div class="meta-icon"><i class="fas fa-heart"></i></div>
                             <div class="meta-content">
                                 <h6>Yêu thích</h6>
-                                <p><c:out value="${recipe.likeCount}" /></p>
+                                <p>${recipe.likeCount}</p>
                             </div>
                         </div>
                     </div>
                 </div>
             </div>
 
+
             <!-- Author Section -->
             <div class="author-section">
                 <div class="author-avatar">
-                    <c:choose>
-                        <c:when test="${not empty author && fn:startsWith(author.avatar,'http')}">
-                            <img src="<c:out value='${author.avatar}' />" alt="<c:out value='${author.displayName}' />">
-                        </c:when>
-                        <c:when test="${not empty author}">
-                            <img src="${pageContext.request.contextPath}/images/avatars/<c:out value='${author.avatar}' />"
-                                 alt="<c:out value='${author.displayName}' />">
-                        </c:when>
-                        <c:otherwise>
-                            <img src="https://i.pravatar.cc/150?u=default" alt="User">
-                        </c:otherwise>
-                    </c:choose>
+                    <img src="${authorAvatarUrl}" alt="Ảnh tác giả ${authorDisplayName}">
                 </div>
                 <div class="author-info">
-                    <h5><c:out value="${author != null ? author.displayName : 'Người dùng'}" /></h5>
-                    <p><c:out value="${recipe.createdAt}" /></p>
+                    <h5>${authorDisplayName}</h5>
+                    <p>Đăng vào
+                        <time datetime="${fn:substringBefore(recipe.createdAt, 'T')}">
+                            ${fn:substringBefore(recipe.createdAt, 'T')}
+                        </time>
+                    </p>
+
                 </div>
                 <div class="action-buttons">
-                    <button class="btn-action"><i class="fas fa-heart"></i> Yêu thích</button>
-                    <button class="btn-action"><i class="fas fa-share"></i> Chia sẻ</button>
-                    <button class="btn-action"><i class="fas fa-print"></i> In</button>
+                    <button class="btn-action" type="button"><i class="fas fa-heart"></i> Yêu thích</button>
+                    <button class="btn-action" type="button"><i class="fas fa-share"></i> Chia sẻ</button>
+                    <button class="btn-action" type="button" onclick="window.print()"><i class="fas fa-print"></i> In</button>
                 </div>
             </div>
+
 
 
             <!-- Video Section -->
@@ -626,7 +684,20 @@
                 <div class="video-section">
                     <h3 class="section-title">Video Hướng Dẫn</h3>
                     <div class="video-container">
-                        <iframe src="<c:out value='${recipe.videoUrl}' />" allowfullscreen="" loading="lazy"></iframe>
+                        <c:set var="embedUrl" value="${recipe.videoUrl}" />
+                        <c:if test="${fn:contains(recipe.videoUrl, 'watch?v=')}">
+                            <c:set var="embedUrl" value="${fn:replace(recipe.videoUrl, 'watch?v=', 'embed/')}" />
+                        </c:if>
+
+                        <iframe 
+                            src="${embedUrl}" 
+                            title="Video hướng dẫn" 
+                            frameborder="0"
+                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                            allowfullscreen
+                            loading="lazy">
+                        </iframe>
+
 
                     </div>
                 </div>
@@ -640,7 +711,7 @@
                     <ul class="ingredients-list">
                         <c:forTokens items="${recipe.ingredients}" delims="$" var="ingredient">
                             <li class="ingredient-item">
-                                <input type="checkbox" class="ingredient-checkbox">
+                                <span class="ingredient-bullet">•</span>
                                 <span class="ingredient-text"><c:out value="${fn:trim(ingredient)}" /></span>
                             </li>
                         </c:forTokens>
@@ -662,42 +733,127 @@
             </div>
 
             <!-- Comments Section -->
-            <!-- Comments List (dữ liệu thật) -->
-            <div style="border-top: 1px solid #ddd; padding-top: 25px;">
-                <h5 style="margin-bottom: 20px; font-weight: 700;">Bình luận gần đây</h5>
+
+            <div class="comments-section">
+                <h3 class="section-title">Bình luận</h3>
+
+
+                <c:if test="${not empty sessionScope.account}">
+                    <form class="comment-form" method="post" action="${pageContext.request.contextPath}/comments">
+                        <!-- thêm: báo action cho controller -->
+                        <input type="hidden" name="action" value="add"/>
+                        <!-- thêm: id cho controller (khớp UserRecipeDetailController dùng param id) -->
+                        <input type="hidden" name="id" value="${currentRecipeId}"/>
+                        <!-- (tuỳ chọn) nếu có reply thì set parentId động -->
+                        <input type="hidden" name="parentId" value=""/>
+
+                        <label class="form-label" for="ratingInput">Đánh giá của bạn</label>
+                        <div id="ratingInput" class="rating-input">
+                            <i class="star far fa-star" data-value="1" aria-label="1 sao"></i>
+                            <i class="star far fa-star" data-value="2" aria-label="2 sao"></i>
+                            <i class="star far fa-star" data-value="3" aria-label="3 sao"></i>
+                            <i class="star far fa-star" data-value="4" aria-label="4 sao"></i>
+                            <i class="star far fa-star" data-value="5" aria-label="5 sao"></i>
+                        </div>
+                        <input type="hidden" name="rating" id="ratingValue" value="0"/>
+
+                        <label class="form-label" for="commentContent">Nội dung bình luận</label>
+                        <textarea id="commentContent" name="content" class="form-control"
+                                  placeholder="Chia sẻ cảm nhận của bạn..." required></textarea>
+
+                        <button type="submit" class="btn-comment">Gửi bình luận</button>
+
+                        <c:if test="${not empty requestScope.commentMessage}">
+                            <div class="alert alert-info mt-3">
+                                <c:out value="${requestScope.commentMessage}"/>
+                            </div>
+                        </c:if>
+                    </form>
+                </c:if>
+
+
+                <c:if test="${empty sessionScope.account}">
+                    <div class="alert alert-light" role="alert">
+                        Bạn cần <a href="${pageContext.request.contextPath}/login">đăng nhập</a> để bình luận.
+                    </div>
+                </c:if>
+
+
+
+
+                <!-- DANH SÁCH BÌNH LUẬN (bên dưới form) -->
+                <h5 style="margin: 5px 0 20px; font-weight: 700;">Bình luận gần đây</h5>
 
                 <c:if test="${empty comments}">
                     <div class="alert alert-light">Chưa có bình luận nào. Hãy là người đầu tiên!</div>
                 </c:if>
 
                 <c:forEach var="cmt" items="${comments}">
+
+                    <c:choose>
+                        <c:when test="${not empty cmt.account and not empty cmt.account.username}">
+                            <c:set var="safeUsername" value="${cmt.account.username}" />
+                        </c:when>
+                        <c:otherwise>
+                            <c:set var="safeUsername" value="User" />
+                        </c:otherwise>
+                    </c:choose>
+
+                    <c:choose>
+                        <c:when test="${not empty cmt.rating}">
+                            <c:set var="safeRating" value="${cmt.rating}" />
+                        </c:when>
+                        <c:otherwise>
+                            <c:set var="safeRating" value="0" />
+                        </c:otherwise>
+                    </c:choose>
+
+
+                    <c:set var="initialLetter" value="${fn:toUpperCase(fn:substring(safeUsername,0,1))}" />
+
                     <div class="comment-item">
                         <div class="comment-header">
-                            <!-- Avatar chữ cái đầu từ displayName (đang đặt ở account.username) -->
+                            <!-- Avatar chữ cái đầu -->
                             <div class="comment-avatar">
-                                <c:out value="${fn:toUpperCase(fn:substring(cmt.account.username,0,1))}" />
+                                <c:out value="${initialLetter}" />
                             </div>
 
                             <div class="comment-user">
-                                <div class="comment-name"><c:out value="${cmt.account.username}" /></div>
+                                <div class="comment-name"><c:out value="${safeUsername}" /></div>
+                                <c:set var="datePart" value="${fn:substringBefore(cmt.createdAt, 'T')}" />
+                                <c:set var="timePart" value="${fn:substringAfter(cmt.createdAt, 'T')}" />
                                 <div class="comment-date">
-                                    <c:out value="${cmt.createdAt}" />
-                                    <!-- Nếu muốn format đẹp, format thành String ở DAO hoặc dùng fmt:formatDate -->
+                                    <time datetime="${cmt.createdAt}">
+                                        ${datePart} ${fn:substring(timePart, 0, 5)}
+                                    </time>
                                 </div>
+
+
                             </div>
 
-                            <!-- Rating: 5 sao, sao đặc nếu i <= rating -->
+                            <!-- Rating (không dùng toán tử 3 ngôi trong EL) -->
                             <div class="comment-rating">
                                 <c:forEach var="i" begin="1" end="5">
-                                    <i class="${i <= cmt.rating ? 'fas' : 'far'} fa-star"></i>
+                                    <c:choose>
+                                        <c:when test="${i le safeRating}">
+                                            <i class="fas fa-star"></i>
+                                        </c:when>
+                                        <c:otherwise>
+                                            <i class="far fa-star"></i>
+                                        </c:otherwise>
+                                    </c:choose>
                                 </c:forEach>
                             </div>
                         </div>
 
-                        <div class="comment-text"><c:out value="${cmt.content}" /></div>
+                        <div class="comment-text">
+                            <c:out value="${cmt.content}" />
+                        </div>
                     </div>
                 </c:forEach>
+
             </div>
+
 
         </div>
 
@@ -706,17 +862,36 @@
 
         <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
         <script>
-            // Rating stars
-            const stars = document.querySelectorAll('#ratingInput .star');
-            stars.forEach(star => {
-                star.addEventListener('click', function () {
-                    const value = this.dataset.value;
-                    stars.forEach(s => s.classList.remove('active'));
-                    for (let i = 0; i < value; i++) {
-                        stars[i].classList.add('active');
-                    }
-                });
-            });
+                        // Rating stars cho form
+                        (function () {
+                            const container = document.getElementById('ratingInput');
+                            if (!container)
+                                return;
+
+                            const stars = container.querySelectorAll('.star');
+                            const ratingValue = document.getElementById('ratingValue');
+
+                            stars.forEach(star => {
+                                star.addEventListener('click', function () {
+                                    const value = parseInt(this.dataset.value, 10) || 0;
+                                    ratingValue.value = value;
+
+                                    stars.forEach(s => s.classList.remove('active'));
+                                    // đổi icon far -> fas cho các sao được chọn
+                                    stars.forEach((s, idx) => {
+                                        if (idx < value) {
+                                            s.classList.add('active');
+                                            s.classList.remove('fa-star-half-alt', 'far');
+                                            s.classList.add('fas');
+                                        } else {
+                                            s.classList.remove('active', 'fas');
+                                            s.classList.add('far');
+                                        }
+                                    });
+                                });
+                            });
+                        })();
         </script>
+
     </body>
 </html> 

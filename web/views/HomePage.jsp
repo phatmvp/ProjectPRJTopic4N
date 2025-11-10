@@ -1,5 +1,8 @@
 <%-- Document : HomePage Created on : Oct 18, 2025, 10:02:45 PM Author : Admin
 --%> <%@page contentType="text/html" pageEncoding="UTF-8"%>
+<%@ taglib uri="http://java.sun.com/jsp/jstl/core" prefix="c" %>
+<%@ taglib uri="http://java.sun.com/jsp/jstl/functions" prefix="fn" %>  
+
 
 <!DOCTYPE html>
 <html>
@@ -1422,7 +1425,7 @@
                                 <div class="stat-item">
                                     <div class="stat-icon">⭐</div>
                                     <div>
-                                        <div class="stat-value">4.8</div>
+                                        <div class="stat-value">1 tỉ</div>
                                         <div class="stat-label">Đánh giá</div>
                                     </div>
                                 </div>
@@ -1501,57 +1504,79 @@
             <!-- ===== FEATURED BANNER ===== -->
             <section class="banner-section">
                 <div class="container">
-                    <div class="row align-items-center g-4">
-                        <div class="col-lg-6">
-                            <div class="banner-card">
-                                <img
-                                    src="https://images.unsplash.com/photo-1571091718767-18b5b1457add?w=800"
-                                    class="banner-image"
-                                    alt="Featured Recipe"
-                                    />
-                            </div>
-                        </div>
-                        <div class="col-lg-6">
-                            <div class="banner-content">
-                                <span class="recipe-badge">🔥 Đang Hot</span>
-                                <h2
-                                    style="
-                                    font-size: 2rem;
-                                    font-weight: 800;
-                                    color: #1a1a1a;
-                                    margin-bottom: 15px;
-                                    "
-                                    >
-                                    Pasta Carbonara Cổ Điển
-                                </h2>
-                                <p style="color: #666; margin-bottom: 20px; line-height: 1.7">
-                                    Món ăn đặc trưng nước Ý với sốt kem trứng béo ngậy và thịt
-                                    xông khói thơm lừng. Công thức chuẩn vị từ đầu bếp nổi tiếng.
-                                </p>
-                                <div class="recipe-stats">
-                                    <div class="stat-item-small">
-                                        <i class="bi bi-clock"></i>
-                                        <span>25 phút</span>
-                                    </div>
-                                    <div class="stat-item-small">
-                                        <i class="bi bi-people"></i>
-                                        <span>4 người</span>
-                                    </div>
-                                    <div class="stat-item-small">
-                                        <i class="bi bi-eye"></i>
-                                        <span>12.5K lượt xem</span>
-                                    </div>
-                                    <div class="stat-item-small">
-                                        <i class="bi bi-heart-fill"></i>
-                                        <span>892 likes</span>
-                                    </div>
+                    <c:if test="${not empty featured}">
+                        <div class="row align-items-center g-4">
+                            <div class="col-lg-6">
+                                <div class="banner-card">
+                                    <img
+                                        src="${fn:startsWith(featured.image,'http') 
+                                               ? featured.image 
+                                               : pageContext.request.contextPath.concat('/images/').concat(featured.image)}"
+                                        class="banner-image"
+                                        alt="${featured.title}"
+                                        loading="lazy"
+                                        />
                                 </div>
-                                <a href="#" class="btn btn-gradient mt-4">
-                                    <i class="bi bi-book me-2"></i>Xem công thức đầy đủ
-                                </a>
+                            </div>
+
+                            <div class="col-lg-6">
+                                <div class="banner-content">
+                                    <!-- Danh mục của món nổi bật -->
+                                    <span class="recipe-badge">
+                                        <c:out value="${featured.categoryName}" />
+                                    </span>
+
+                                    <!-- Tiêu đề món ăn -->
+                                    <h2
+                                        style="font-size: 2rem; font-weight: 800; color: #1a1a1a; margin-bottom: 15px;"
+                                        >
+                                        <c:out value="${featured.title}" />
+                                    </h2>
+
+                                    <!-- Mô tả -->
+                                    <p style="color: #666; margin-bottom: 20px; line-height: 1.7;">
+                                        Thuộc danh mục <strong><c:out value="${featured.categoryName}" /></strong>
+                                        <c:if test="${not empty featured.difficulty}">
+                                            • Độ khó: <strong><c:out value="${featured.difficulty}" /></strong>
+                                        </c:if>
+                                    </p>
+
+
+                                    <!-- Thống kê -->
+                                    <div class="recipe-stats">
+                                        <div class="stat-item-small">
+                                            <i class="bi bi-clock"></i>
+                                            <span><c:out value="${featured.cookingTime}" /> phút</span>
+                                        </div>
+                                        <div class="stat-item-small">
+                                            <i class="bi bi-people"></i>
+                                            <span><c:out value="${featured.servings}" /> người</span>
+                                        </div>
+                                        <div class="stat-item-small">
+                                            <i class="bi bi-eye"></i>
+                                            <span><c:out value="${featured.viewCount}" /> lượt xem</span>
+                                        </div>
+                                        <div class="stat-item-small">
+                                            <i class="bi bi-heart-fill"></i>
+                                            <span><c:out value="${featured.likeCount}" /> lượt thích</span>
+                                        </div>
+                                    </div>
+
+                                    <!-- Link xem chi tiết -->
+                                    <a href="recipedetail?id=${featured.recipeId}" class="btn btn-gradient mt-4">
+                                        <i class="bi bi-book me-2"></i>Xem công thức đầy đủ
+                                    </a>
+                                </div>
                             </div>
                         </div>
-                    </div>
+                    </c:if>
+
+                    <c:if test="${empty featured}">
+                        <div class="alert alert-light text-center mt-4">
+                            Chưa có công thức nổi bật nào được đăng.
+                        </div>
+                    </c:if>
+
                 </div>
             </section>
 
@@ -1559,81 +1584,18 @@
             <section class="mb-5">
                 <div class="container">
                     <div class="category-filter">
-                        <a href="#" class="category-badge active">Tất cả</a>
-                        <a href="#" class="category-badge">Món Ý</a>
-                        <a href="#" class="category-badge">Món Nhật</a>
-                        <a href="#" class="category-badge">Món Việt</a>
-                        <a href="#" class="category-badge">Món Trung</a>
-                        <a href="#" class="category-badge">Món Salad</a>
-                        <a href="#" class="category-badge">Canh & Súp</a>
-                        <a href="#" class="category-badge">Đồ ngọt</a>
-                    </div>
-                </div>
-            </section>
+                        <!-- Nút “Tất cả” luôn hiển thị đầu tiên -->
+                        <a href="listRecipe" class="category-badge active">Tất cả</a>
 
-            <!-- ===== DANH MỤC ===== -->
-            <section class="mb-5">
-                <div class="container">
-                    <div class="d-flex justify-content-between align-items-center mb-4">
-                        <h2 class="section-title mb-0">Danh mục Phổ biến</h2>
-                        <a href="#" class="view-all-link">
-                            Xem tất cả <i class="bi bi-arrow-right"></i>
-                        </a>
-                    </div>
-
-                    <div class="row g-4">
-                        <div class="col-6 col-md-3">
-                            <div class="category-card">
-                                <img
-                                    src="https://images.unsplash.com/photo-1621996346565-e3dbc646d9a9?w=400"
-                                    class="category-img"
-                                    alt="Món Ý"
-                                    />
-                                <div class="p-3 text-center">
-                                    <h5 class="category-title">Món Ý</h5>
-                                    <span class="badge-custom">120 công thức</span>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="col-6 col-md-3">
-                            <div class="category-card">
-                                <img
-                                    src="https://images.unsplash.com/photo-1579584425555-c3ce17fd4351?w=400"
-                                    class="category-img"
-                                    alt="Món Nhật"
-                                    />
-                                <div class="p-3 text-center">
-                                    <h5 class="category-title">Món Nhật</h5>
-                                    <span class="badge-custom">85 công thức</span>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="col-6 col-md-3">
-                            <div class="category-card">
-                                <img
-                                    src="https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=400"
-                                    class="category-img"
-                                    alt="Salad"
-                                    />
-                                <div class="p-3 text-center">
-                                    <h5 class="category-title">Món Salad</h5>
-                                    <span class="badge-custom">95 công thức</span>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="col-6 col-md-3">
-                            <div class="category-card">
-                                <img
-                                    src="https://images.unsplash.com/photo-1547592166-23ac45744acd?w=400"
-                                    class="category-img"
-                                    alt="Canh"
-                                    />
-                                <div class="p-3 text-center">
-                                    <h5 class="category-title">Canh & Súp</h5>
-                                    <span class="badge-custom">70 công thức</span>
-                                </div>
-                            </div>
-                        </div>
+                        <!-- Lặp qua danh mục thật từ DB -->
+                        <c:forEach var="cat" items="${categories}">
+                            <c:url var="catUrl" value="listRecipe">
+                                <c:param name="categoryId" value="${cat.categoryId}" />
+                            </c:url>
+                            <a href="${catUrl}" class="category-badge">
+                                <c:out value="${cat.categoryName}" />
+                            </a>
+                        </c:forEach>
                     </div>
                 </div>
             </section>

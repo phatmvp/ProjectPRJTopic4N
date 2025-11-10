@@ -5,6 +5,8 @@
 package controllers;
 
 import dal.AccountDAO;
+import dal.CategoryDAO;
+import dal.RecipeDAO;
 import jakarta.servlet.RequestDispatcher;
 import java.io.IOException;
 import java.io.PrintWriter;
@@ -14,6 +16,8 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.util.List;
 import models.Account;
+import models.Category;
+import models.RecipeCard;
 
 /**
  *
@@ -24,6 +28,24 @@ public class HomeController extends HttpServlet {
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
+         RecipeDAO recipeDAO = new RecipeDAO();
+        CategoryDAO categoryDAO = new CategoryDAO();
+
+        // 1. Lấy công thức nổi bật (theo viewCount hoặc likeCount cao nhất)
+        RecipeCard featured = recipeDAO.getFeaturedRecipe();
+        request.setAttribute("featured", featured);
+
+        // 2. Lấy danh sách công thức mới nhất (giới hạn 8 cái)
+        List<RecipeCard> latest = recipeDAO.listPublicCards(null, null, 1, 8, "new");
+        request.setAttribute("latestRecipes", latest);
+
+        // 3. Lấy danh mục (để hiển thị trên homepage)
+        List<Category> categories = categoryDAO.getAllCategories();
+        request.setAttribute("categories", categories);
+        
+        
+
+      
         RequestDispatcher rd = request.getRequestDispatcher("/views/HomePage.jsp");
         rd.forward(request, response);
 

@@ -21,12 +21,14 @@
             <file>file:/C:/Users/Admin/Desktop/Kì%209/PRJ301/BaiTapDemoTrenLop/test/ProjectPRJTopic4/src/java/controllers/UserMyRecipeFormController.java</file>
             <file>file:/C:/Users/Admin/Desktop/Kì%209/PRJ301/BaiTapDemoTrenLop/test/ProjectPRJTopic4/src/java/models/Role.java</file>
             <file>file:/C:/Users/Admin/Desktop/Kì%209/PRJ301/BaiTapDemoTrenLop/test/ProjectPRJTopic4/src/java/models/Like.java</file>
+            <file>file:/C:/Users/Admin/Desktop/Kì%209/PRJ301/BaiTapDemoTrenLop/test/ProjectPRJTopic4/web/views/Admin/AdminPage.jsp</file>
             <file>file:/C:/Users/Admin/Desktop/Kì%209/PRJ301/BaiTapDemoTrenLop/test/ProjectPRJTopic4/src/java/models/RecipeCard.java</file>
             <file>file:/C:/Users/Admin/Desktop/Kì%209/PRJ301/BaiTapDemoTrenLop/test/ProjectPRJTopic4/src/java/models/Comment.java</file>
             <file>file:/C:/Users/Admin/Desktop/Kì%209/PRJ301/BaiTapDemoTrenLop/test/ProjectPRJTopic4/web/views/User/MyRecipes.jsp</file>
             <file>file:/C:/Users/Admin/Desktop/Kì%209/PRJ301/BaiTapDemoTrenLop/test/ProjectPRJTopic4/web/views/User/RecipeForm.jsp</file>
             <file>file:/C:/Users/Admin/Desktop/Kì%209/PRJ301/BaiTapDemoTrenLop/test/ProjectPRJTopic4/src/java/controllers/UserListRecipeController.java</file>
             <file>file:/C:/Users/Admin/Desktop/Kì%209/PRJ301/BaiTapDemoTrenLop/test/ProjectPRJTopic4/src/java/controllers/UserRecipeDetailController.java</file>
+            <file>file:/C:/Users/Admin/Desktop/Kì%209/PRJ301/BaiTapDemoTrenLop/test/ProjectPRJTopic4/src/java/controllers/UserCategoryController.java</file>
             <file>file:/C:/Users/Admin/Desktop/Kì%209/PRJ301/BaiTapDemoTrenLop/test/ProjectPRJTopic4/src/java/dal/CategoryDAO.java</file>
             <file>file:/C:/Users/Admin/Desktop/Kì%209/PRJ301/BaiTapDemoTrenLop/test/ProjectPRJTopic4/web/views/User/RecipeDetail.jsp</file>
             <file>file:/C:/Users/Admin/Desktop/Kì%209/PRJ301/BaiTapDemoTrenLop/test/ProjectPRJTopic4/src/java/dal/CommentDAO.java</file>
@@ -36,6 +38,7 @@
             <file>file:/C:/Users/Admin/Desktop/Kì%209/PRJ301/BaiTapDemoTrenLop/test/ProjectPRJTopic4/src/java/models/Category.java</file>
             <file>file:/C:/Users/Admin/Desktop/Kì%209/PRJ301/BaiTapDemoTrenLop/test/ProjectPRJTopic4/src/java/models/Account.java</file>
             <file>file:/C:/Users/Admin/Desktop/Kì%209/PRJ301/BaiTapDemoTrenLop/test/ProjectPRJTopic4/web/views/RegisterPage.jsp</file>
+            <file>file:/C:/Users/Admin/Desktop/Kì%209/PRJ301/BaiTapDemoTrenLop/test/ProjectPRJTopic4/src/java/controllers/UserCommentController.java</file>
             <file>file:/C:/Users/Admin/Desktop/Kì%209/PRJ301/BaiTapDemoTrenLop/test/ProjectPRJTopic4/src/java/models/Recipe.java</file>
         </group>
     </open-files>
